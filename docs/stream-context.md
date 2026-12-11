@@ -81,6 +81,8 @@ node _build/js/debug/build/cmd/incident/incident.js resume-batch examples/files/
 
 首次得到 `clip-job/clip-0.mcap` 和 `clip-job/clip-1.mcap`，分别包含 3 条、2 条消息。已完成后重复恢复应返回 `reused:2` 和 `executed:0`。要演示中断续做，可在配置副本顶层添加 `"stop_after": 1`，两次命令都使用该副本和同一个新任务目录。
 
+`batch` 和 `resume-batch` 均须明确提供 `windows`。空数组表示合法的零窗口任务。`stop_after: 0` 表示只建立或检查任务，不生成新的片段。即使没有事件命中或暂停执行，也会先校验话题、上下文规则及预算。配置文件上限和加入来源指纹、版本、格式标记后序列化任务计划的上限分别为 1 MiB。无效计划不会创建新任务文件。`events` 和 `capture` 不接受显式的空输出前缀。
+
 `stop_after` 限制本次最多新执行的片段数，默认 4096。恢复时可以修改此项。其余处理配置、输入 SHA-256、窗口顺序或库版本变化时拒绝复用旧进度。每个任务最多 4096 个窗口，每份报告最多 1 MiB，整个 ABAT1 检查点最多 8 MiB。也可以把 `events` 报告中每个窗口的 `start` 和 `end` 提取到配置的 `windows` 数组。
 
 核心 `run_artifact_batch` 接受存储适配器和逐片段执行回调。每个片段完成后，先刷新暂存文件，再把 SHA-256、执行报告和待发布状态写入带 CRC 的检查点，然后发布文件，最后提交完成状态。重启会校验所有已完成输出的 SHA-256，并补完待发布片段；没有完整收据的未完成 `.part` 会重做。恢复点位于完整输出之间，当前不恢复到单个输出内部或 Chunk 中间。孤立最终文件、损坏的收据和未知目录文件会报错，不会被当成成功，也不会被覆盖。
@@ -94,11 +96,13 @@ Node.js 适配器要求目录独占，拒绝活跃进程持有的锁；死进程
 ```sh
 python -m pip install mcap==1.3.0 lz4==4.4.5 zstandard==0.25.0
 python tools/incident_clip_contracts.py
+python tools/incident_preflight.py
 python tools/large_clip_interop.py
 python tools/stream_clip_workflows.py
 python tools/clip_batch_workflows.py
 ```
 
+- `incident_preflight.py` 在事件零命中、暂停及恢复场景中测试无效选项，并复核既有文件的身份、内容和重新读取的消息。
 - `incident_clip_contracts.py` 使用独立 Python MCAP 写入器生成带索引与无索引输入，核对 17 MiB 附件、512 KiB 消息、等时顺序、配置冲突、预算失败和 100001 条消息的内容。结果写入 `_interop/incident-clip-contracts/report.json`。
 - `large_clip_interop.py` 交叉验证 `slice`、`stream-transform` 与 `incident clip` 的大附件内容及校验字段。数据和判据见 [十二月裁剪证据](december-clipping.md)。
 - `stream_clip_workflows.py` 覆盖三种输入压缩。每个输出包含 1100 × 65536 字节的窗口载荷和上下文，独立读者逐条核对原始字节、序号和顺序。脚本还检查附件保留、超限时无最终文件、已有输出拒绝及输入指纹不变。

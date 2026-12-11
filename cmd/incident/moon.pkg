@@ -3,6 +3,7 @@ supported_targets = "js"
 import {
   "DWS-ai-nb/moonmcap" @mcap,
   "DWS-ai-nb/moonmcap/nodeio",
+  "moonbitlang/core/encoding/utf8",
 }
 
 pkgtype(kind: "executable")

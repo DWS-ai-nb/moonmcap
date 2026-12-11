@@ -103,11 +103,22 @@ fn array(
 fn context_rules(
   config : Map[String, Json],
 ) -> Array[@mcap.ContextRule] raise @mcap.McapError {
-  array(config, "context").map(value => {
+  let values = array(config, "context")
+  if values.length() > 128 {
+    raise @mcap.io_error("too many context rules")
+  }
+  let seen : Map[String, Bool] = Map([])
+  values.map(value => {
     let fields = object(value, ["topic", "depth", "max_age", "required"])
+    let topic = text(fields, "topic")
+    let depth = count(fields, "depth", 1)
+    if topic == "" || depth < 1 || depth > 10000 || seen.contains(topic) {
+      raise @mcap.io_error("invalid or duplicate context rule")
+    }
+    seen[topic] = true
     {
-      topic: text(fields, "topic"),
-      depth: count(fields, "depth", 1),
+      topic,
+      depth,
       max_age: nanoseconds(fields, "max_age", 18446744073709551615UL),
       required: boolean(fields, "required", true),
     }
@@ -248,19 +259,23 @@ fn clip_options(
 }
 
 ///|
+priv struct ClipSelection {
+  topics : Array[String]
+  context : Array[@mcap.ContextRule]
+  options : @mcap.ClipStreamOptions
+  copy_auxiliary : Bool
+}
+
+///|
 fn stream_clip(
   provider : @mcap.QuerySource,
   source : @mcap.ReadSource,
   output : String,
-  config : Map[String, Json],
+  selection : ClipSelection,
   start : UInt64,
   end : UInt64,
   provenance : Json,
 ) -> Json raise @mcap.McapError {
-  let options = clip_options(config)
-  let selected_topics = topics(config)
-  let context = context_rules(config)
-  let copy_auxiliary = boolean(config, "copy_auxiliary", false)
   let transaction = @nodeio.output_transaction(output)
   errdefer transaction.abort()
 
@@ -269,13 +284,19 @@ fn stream_clip(
     transaction.sink(),
     start,
     end,
-    topics=selected_topics,
-    context~,
-    options~,
+    topics=selection.topics,
+    context=selection.context,
+    options=selection.options,
     provenance~,
     auxiliary=writer => {
-      if copy_auxiliary {
-        ignore(@mcap.copy_clip_auxiliary(source, writer, limits=options.limits))
+      if selection.copy_auxiliary {
+        ignore(
+          @mcap.copy_clip_auxiliary(
+            source,
+            writer,
+            limits=selection.options.limits,
+          ),
+        )
       }
     },
   )
@@ -308,6 +329,9 @@ fn run(
   }
   if mode == "quality" && values.length() != 3 {
     raise @mcap.io_error("quality report is stdout only")
+  }
+  if values.length() == 4 && values[3] == "" {
+    raise @mcap.io_error("empty output path or prefix")
   }
   let configuration = load_config(values[2])
   let allowed = match mode {
@@ -344,8 +368,25 @@ fn run(
   let config = object(configuration, allowed)
   let output = if values.length() == 4 { values[3] } else { "" }
   let streaming = streaming_mode(mode, config, output)
+  // Validate the selection once, even when events yields no windows or a
+  // paused batch executes no callbacks. Invalid options must not open a job.
+  let selection : ClipSelection = {
+    topics: topics(config),
+    context: context_rules(config),
+    options: if streaming {
+      clip_options(config)
+    } else {
+      @mcap.clip_stream_options()
+    },
+    copy_auxiliary: boolean(config, "copy_auxiliary", false),
+  }
+  let clip_messages = count(config, "clip_messages", 100000)
+  let clip_bytes = count(config, "clip_bytes", 64 * 1024 * 1024)
+  if clip_messages < 1 || clip_bytes < 1 {
+    raise @mcap.io_error("clip_messages and clip_bytes must be positive")
+  }
   let limits = if streaming {
-    clip_options(config).limits
+    selection.options.limits
   } else {
     let defaults = @mcap.default_limits()
     {
@@ -407,6 +448,10 @@ fn run(
   )
   let fingerprint = @nodeio.source_sha256(source)
   if ["batch", "resume-batch"].contains(mode) {
+    if !config.contains("windows") {
+      raise @mcap.io_error("batch requires a windows array")
+    }
+    let stop_after = count(config, "stop_after", 4096)
     let windows = array(config, "windows").map(value => {
       let fields = object(value, ["start", "end"])
       let start = @mcap.parse_decimal(text(fields, "start"))
@@ -431,10 +476,10 @@ fn run(
       "library": @mcap.empty_log().header.library,
       "recipe": Json::object(recipe),
     }
-    let options = clip_options(config)
-    let selected_topics = topics(config)
-    let context = context_rules(config)
-    let copy_auxiliary = boolean(config, "copy_auxiliary", false)
+    let encoded = plan.stringify()
+    if @utf8.encode(encoded[:]).length() > 1024 * 1024 {
+      raise @mcap.io_error("artifact batch plan exceeds 1 MiB")
+    }
     let directory = @nodeio.open_artifact_directory(
       output,
       resume_name=mode == "resume-batch",
@@ -442,7 +487,7 @@ fn run(
     let report = {
       errdefer (directory.close() catch { _ => () })
       @mcap.run_artifact_batch(
-        plan.stringify(),
+        encoded,
         windows.length(),
         directory.storage(),
         (id, sink) => {
@@ -452,18 +497,18 @@ fn run(
             sink,
             start,
             end,
-            topics=selected_topics,
-            context~,
-            options~,
+            topics=selection.topics,
+            context=selection.context,
+            options=selection.options,
             provenance={ "source_sha256": fingerprint, "batch_ordinal": id },
             auxiliary=writer => {
-              if copy_auxiliary {
+              if selection.copy_auxiliary {
                 ignore(@mcap.copy_clip_auxiliary(source, writer, limits~))
               }
             },
           )
         },
-        stop_after=count(config, "stop_after", 4096),
+        stop_after~,
       )
     }
     directory.close()
@@ -562,7 +607,7 @@ fn run(
         raw,
         source,
         output,
-        config,
+        selection,
         @mcap.parse_decimal(text(config, "start")),
         @mcap.parse_decimal(text(config, "end")),
         { "source_sha256": fingerprint },
@@ -574,10 +619,10 @@ fn run(
       raw,
       @mcap.parse_decimal(text(config, "start")),
       @mcap.parse_decimal(text(config, "end")),
-      topics=topics(config),
-      context=context_rules(config),
-      message_limit=count(config, "clip_messages", 100000),
-      byte_limit=count(config, "clip_bytes", 64 * 1024 * 1024),
+      topics=selection.topics,
+      context=selection.context,
+      message_limit=clip_messages,
+      byte_limit=clip_bytes,
     )
     @nodeio.write_atomic_new(
       output,
@@ -623,7 +668,7 @@ fn run(
               raw,
               source,
               output + "-" + i.to_string() + ".mcap",
-              config,
+              selection,
               window.start,
               window.end,
               { "source_sha256": fingerprint, "event": manifest },
@@ -635,10 +680,10 @@ fn run(
           raw,
           window.start,
           window.end,
-          topics=topics(config),
-          context=context_rules(config),
-          message_limit=count(config, "clip_messages", 100000),
-          byte_limit=count(config, "clip_bytes", 64 * 1024 * 1024),
+          topics=selection.topics,
+          context=selection.context,
+          message_limit=clip_messages,
+          byte_limit=clip_bytes,
         )
         outputs.push(
           emit_clip(
@@ -684,8 +729,8 @@ fn run(
       post: rule.post,
       buffer_bytes: count(config, "buffer_bytes", 16 * 1024 * 1024),
       buffer_messages: count(config, "buffer_messages", 10000),
-      clip_bytes: count(config, "clip_bytes", 64 * 1024 * 1024),
-      clip_messages: count(config, "clip_messages", 100000),
+      clip_bytes,
+      clip_messages,
       event_limit: count(config, "event_limit", 1024),
     },
   )
