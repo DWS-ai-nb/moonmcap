@@ -34,6 +34,7 @@ fn run_slice(
     summary_bytes=options.external.declaration_bytes,
   ).declaration_log()
   let topics : Map[Int32, SliceTopic] = Map([])
+  let ordered : Array[SliceTopic] = []
   let mut schemas = 0
   let mut attachments = 0
   let mut metadata = 0
@@ -48,13 +49,15 @@ fn run_slice(
     external=options.external,
     on_schema=_ => schemas += 1,
     on_channel=channel => {
-      topics[channel.id] = {
+      let topic : SliceTopic = {
         topic: channel.topic,
         id: channel.id,
         count: 0,
         first: 18446744073709551615UL,
         last: 0UL,
       }
+      topics[channel.id] = topic
+      ordered.push(topic)
     },
     on_message=message => {
       let topic = topics[message.channel_id]
@@ -70,18 +73,6 @@ fn run_slice(
     on_metadata=_ => metadata += 1,
     on_attachment=_ => attachments += 1,
   )
-  // Preserve declaration order when the source summary supplies it. For a
-  // missing or partial summary, append the remaining channels in output order.
-  let ordered = []
-  for channel in original.channels {
-    if topics.get(channel.id) is Some(topic) {
-      ordered.push(topic)
-      topics.remove(channel.id)
-    }
-  }
-  for topic in topics.values() {
-    ordered.push(topic)
-  }
   let summary : Json = {
     "profile": original.header.profile,
     "library": original.header.library,

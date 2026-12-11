@@ -50,6 +50,74 @@ fn sampled_message(
 }
 
 ///|
+/// Only the transform's own stable sort output and selected-message spool
+/// satisfy this invariant. Their chunks are already in nondecreasing physical
+/// time order, even across equal timestamps. Reversing both levels preserves
+/// the inverse physical tie order without queueing every equal-time chunk.
+/// Filtering is applied before the caller's sampling and pagination.
+fn RangeReader::visit_sorted_spool(
+  self : RangeReader,
+  query : Query,
+  cancelled : () -> Bool,
+  visit : (Message) -> Bool raise McapError,
+) -> Unit raise McapError {
+  let allowed : Map[Int32, Bool] = Map([])
+  for channel in self.declarations.channels {
+    if query.topics.is_empty() || query.topics.contains(channel.topic) {
+      allowed[channel.id] = true
+    }
+  }
+  if allowed.is_empty() {
+    return
+  }
+  let mut previous : UInt64? = None
+  for i in 0..<self.indexes.length() {
+    check_range_cancel(cancelled)
+    let index = self.indexes[if query.descending {
+        self.indexes.length() - 1 - i
+      } else {
+        i
+      }]
+    if index.end_time < query.start_time ||
+      index.start_time > query.end_time ||
+      (
+        !index.message_index_offsets.is_empty() &&
+        !index.message_index_offsets.any(pair => allowed.contains(pair.0))
+      ) {
+      continue
+    }
+    let records = self.load_chunk(index).records
+    for j in 0..<records.length() {
+      check_range_cancel(cancelled)
+      let record = records[if query.descending {
+          records.length() - 1 - j
+        } else {
+          j
+        }]
+      if record.opcode != 0x05 {
+        continue
+      }
+      let message = decode_message(record.body, limits=self.limits)
+      if previous is Some(time) &&
+        (if query.descending {
+          message.log_time > time
+        } else {
+          message.log_time < time
+        }) {
+        raise Invalid("transform spool timestamps are not sorted")
+      }
+      previous = Some(message.log_time)
+      if allowed.contains(message.channel_id) &&
+        message.log_time >= query.start_time &&
+        message.log_time <= query.end_time &&
+        !visit(message) {
+        return
+      }
+    }
+  }
+}
+
+///|
 /// Multi-pass bounded transformation. Sorting, selected messages and merge runs
 /// share the same physical temporary-space budget. No historical Message array.
 pub fn stream_transform(
@@ -166,31 +234,28 @@ fn stream_transform_impl(
       limit: external.limits.max_records,
     }
     let buckets : Map[Int32, UInt64] = Map([])
-    let count = [0]
-    if !reader.indexes.is_empty() {
-      let cursor = reader.cursor(query)
-      while cursor.next() is Some(message) {
-        if cancelled() {
-          cursor.cancel()
-          raise Invalid("stream transform cancelled")
-        }
-        if (match content {
-            None => true
-            Some(filter) =>
-              matches_json_message(message, declarations.channels, filter)
-          }) &&
-          sampled_message(message, options, buckets) {
-          count[0] += 1
-        }
-      }
+    fn matches(message : Message) -> Bool raise McapError {
+      (match content {
+        None => true
+        Some(filter) =>
+          matches_json_message(message, declarations.channels, filter)
+      }) &&
+      sampled_message(message, options, buckets)
     }
-    let skipped = options.query.offset.min(count[0])
-    let selected = options.query.limit.min(count[0] - skipped)
+    let mut count = 0
+    reader.visit_sorted_spool(query, cancelled, message => {
+      if matches(message) {
+        count += 1
+      }
+      true
+    })
+    let skipped = options.query.offset.min(count)
+    let selected = options.query.limit.min(count - skipped)
     if selected == 0 && options.align_start is Some(_) {
       raise Invalid("cannot align an empty message selection")
     }
     let begin = if options.query.descending {
-      count[0] - skipped - selected
+      count - skipped - selected
     } else {
       skipped
     }
@@ -201,32 +266,20 @@ fn stream_transform_impl(
       options={ ..external.output, compression: Uncompressed, },
       limits=external.limits,
     )
-    let used : Map[Int32, Bool] = Map([])
+    let used : Map[Int32, Channel] = Map([])
+    let used_schemas : Map[Int32, Bool] = Map([])
     let origin = [0UL]
     buckets.clear()
     let ordinal = [0]
     if selected > 0 {
-      let cursor = reader.cursor(query)
-      while cursor.next() is Some(message) {
-        if cancelled() {
-          cursor.cancel()
-          raise Invalid("stream transform cancelled")
-        }
-        if !(match content {
-            None => true
-            Some(filter) =>
-              matches_json_message(message, declarations.channels, filter)
-          }) ||
-          !sampled_message(message, options, buckets) {
-          continue
+      reader.visit_sorted_spool(query, cancelled, message => {
+        if !matches(message) {
+          return true
         }
         let index = ordinal[0]
         ordinal[0] += 1
         if index < begin {
-          continue
-        }
-        if index >= ending {
-          break
+          return true
         }
         if index == begin {
           origin[0] = message.log_time
@@ -236,22 +289,23 @@ fn stream_transform_impl(
             .iter()
             .find_first(fn(c) { c.id == message.channel_id })
             .unwrap()
-          if channel.schema_id != 0 {
+          if channel.schema_id != 0 && !used_schemas.contains(channel.schema_id) {
             let schema = declarations.schemas
               .iter()
               .find_first(fn(s) { s.id == channel.schema_id })
               .unwrap()
-            // StreamWriter accepts identical repeated schema declarations.
             staged.add_schema(schema)
+            used_schemas[schema.id] = true
           }
           let rename = options.topic_map
             .iter()
             .find_first(fn(pair) { pair.0 == channel.topic })
-          staged.add_channel({
+          let renamed = {
             ..channel,
             topic: rename.map(fn(pair) { pair.1 }).unwrap_or(channel.topic),
-          })
-          used[channel.id] = true
+          }
+          staged.add_channel(renamed)
+          used[channel.id] = renamed
         }
         let mapped = match options.align_start {
           None => message
@@ -267,12 +321,14 @@ fn stream_transform_impl(
             }
         }
         staged.append(mapped)
-      }
+        ordinal[0] < ending
+      })
     }
     ignore(staged.finish())
     let prepared = open_reader(
       (storage.open)(-2),
       limits=external.limits,
+      summary_bytes=external.declaration_bytes,
       cache_bytes=0,
       fallback_bytes=0,
     )
@@ -282,34 +338,43 @@ fn stream_transform_impl(
       options=external.output,
       limits=external.limits,
     )
-    for schema in prepared.declarations.schemas {
-      writer.add_schema(schema)
-      if on_schema is Some(notify) {
-        notify(schema)
+    // Keep declaration order independent of the first selected message.
+    // A summary may be absent or have its own order, so use the declarations
+    // collected during physical ingestion of the source.
+    for schema in declarations.schemas {
+      if used_schemas.contains(schema.id) {
+        writer.add_schema(schema)
+        if on_schema is Some(notify) {
+          notify(schema)
+        }
       }
     }
-    for channel in prepared.declarations.channels {
-      writer.add_channel(channel)
-      if on_channel is Some(notify) {
-        notify(channel)
+    for original in declarations.channels {
+      if used.get(original.id) is Some(channel) {
+        writer.add_channel(channel)
+        if on_channel is Some(notify) {
+          notify(channel)
+        }
       }
     }
-    if selected > 0 {
-      let cursor = prepared.cursor({
-        ..all_query(),
-        descending: options.query.descending,
-        limit: selected,
-      })
-      while cursor.next() is Some(message) {
-        if cancelled() {
-          cursor.cancel()
-          raise Invalid("stream transform cancelled")
+    let mut emitted = 0
+    prepared.visit_sorted_spool(
+      { ..all_query(), descending: options.query.descending, },
+      cancelled,
+      message => {
+        if emitted >= selected {
+          raise Invalid("unexpected extra staged message")
         }
         writer.append(message)
+        emitted += 1
         if on_message is Some(notify) {
           notify(message)
         }
-      }
+        true
+      },
+    )
+    if emitted != selected {
+      raise Invalid("transform spool lost selected messages")
     }
     // Replay the original interleaving. Only the attachment index/offset was
     // retained during normalization; no payload ever enters the sort spool.
@@ -385,7 +450,7 @@ fn stream_transform_impl(
     let progress = writer.finish()
     Ok({
       input_messages: sorted.messages,
-      sampled_messages: count[0],
+      sampled_messages: count,
       output_messages: selected,
       output_bytes: progress.bytes_written,
       peak_temporary_bytes: work.peak,
