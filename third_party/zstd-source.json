@@ -1,57 +1,82 @@
 [
   {
     "file": "bitbuf.mbt",
+    "upstream": "bikallem/compress@0.3.4",
+    "upstream_file": "zstd/bitbuf.mbt",
     "upstream_sha256": "2e8be276481442e538cc9386c3e741ac3fcf5f61ace71ef424da9a6c00af4751",
-    "upstream": "bikallem/compress@0.3.4"
+    "license": "Apache-2.0",
+    "changes": "Adapted formatting and package layout for the local MoonBit implementation."
   },
   {
     "file": "compress.mbt",
-    "upstream_sha256": "b5c0035d562e8327f2c1de838892fec078ebb172a8ef13b7f73307a211ba9413",
     "upstream": "bikallem/compress@0.3.4",
-    "changes": "Internal portable implementation and package paths. 0.17.4: explicit bit reinterpretation, current syntax and explicit public derived methods; remove unused private LZ4 header helper where applicable. Retain upstream diagnostics and incremental Result state with audited declaration-level warning exceptions."
+    "upstream_file": "zstd/compress.mbt",
+    "upstream_sha256": "b5c0035d562e8327f2c1de838892fec078ebb172a8ef13b7f73307a211ba9413",
+    "license": "Apache-2.0",
+    "changes": "Adapted block encoding to use independent blocks and explicit match offsets for MCAP. Version 0.17.4 updated syntax and bit reinterpretation or public derived methods where applicable."
   },
   {
     "file": "decompress.mbt",
-    "upstream_sha256": "04bddefdabe6fbb7c526c3edbd3bbe01aa3969981373b77082907f8d0cf3b9f0",
     "upstream": "bikallem/compress@0.3.4",
-    "changes": "Internal portable implementation and package paths. 0.17.4: explicit bit reinterpretation, current syntax and explicit public derived methods; remove unused private LZ4 header helper where applicable. Retain upstream diagnostics and incremental Result state with audited declaration-level warning exceptions."
+    "upstream_file": "zstd/decompress.mbt",
+    "upstream_sha256": "04bddefdabe6fbb7c526c3edbd3bbe01aa3969981373b77082907f8d0cf3b9f0",
+    "license": "Apache-2.0",
+    "changes": "Added block expansion checks and fixed the 18-bit regenerated-size field in the size-format-3 Huffman literal header. Version 0.17.4 updated syntax and bit reinterpretation or public derived methods where applicable."
   },
   {
     "file": "deflater.mbt",
-    "upstream_sha256": "63eb2fed80565f90cc42e684348171ed45932891934a854d0733b4eba4731093",
     "upstream": "bikallem/compress@0.3.4",
-    "changes": "Internal portable implementation and package paths. 0.17.4: explicit bit reinterpretation, current syntax and explicit public derived methods; remove unused private LZ4 header helper where applicable. Retain upstream diagnostics and incremental Result state with audited declaration-level warning exceptions."
+    "upstream_file": "zstd/deflater.mbt",
+    "upstream_sha256": "63eb2fed80565f90cc42e684348171ed45932891934a854d0733b4eba4731093",
+    "license": "Apache-2.0",
+    "changes": "Adapted formatting and package layout for the local MoonBit implementation. Version 0.17.4 updated syntax and bit reinterpretation or public derived methods where applicable."
   },
   {
     "file": "dictionary.mbt",
+    "upstream": "bikallem/compress@0.3.4",
+    "upstream_file": "zstd/dictionary.mbt",
     "upstream_sha256": "cce20cc13b0ce9bc46d9980d18403f675546f159801b1b4d7ddb73be312a77d9",
-    "upstream": "bikallem/compress@0.3.4"
+    "license": "Apache-2.0",
+    "changes": "Adapted formatting and package layout for the local MoonBit implementation."
   },
   {
     "file": "frame_header.mbt",
+    "upstream": "bikallem/compress@0.3.4",
+    "upstream_file": "zstd/frame_header.mbt",
     "upstream_sha256": "eb6f7b6224d627031d58cedadaea211f95507245a161a5bf96ba6813b9e331fc",
-    "upstream": "bikallem/compress@0.3.4"
+    "license": "Apache-2.0",
+    "changes": "Adapted formatting and package layout for the local MoonBit implementation."
   },
   {
     "file": "fse.mbt",
+    "upstream": "bikallem/compress@0.3.4",
+    "upstream_file": "zstd/fse.mbt",
     "upstream_sha256": "e84ee3db1d6b13fab36410393010aba3fe5684a0eaa477b33fe35f9dfeeff42b",
-    "upstream": "bikallem/compress@0.3.4"
+    "license": "Apache-2.0",
+    "changes": "Adapted formatting and package layout for the local MoonBit implementation."
   },
   {
     "file": "huffman.mbt",
+    "upstream": "bikallem/compress@0.3.4",
+    "upstream_file": "zstd/huffman.mbt",
     "upstream_sha256": "b60d8c76d3e57ed129a7539b5f8bf55787924b1d1a7101bfbf339f22d0bb30f0",
-    "upstream": "bikallem/compress@0.3.4"
+    "license": "Apache-2.0",
+    "changes": "Adapted formatting and package layout for the local MoonBit implementation."
   },
   {
     "file": "inflater.mbt",
-    "upstream_sha256": "e3c5564cfd955a7c04e0b63a2857673fd5240e1a12b35eb0e4e0e766362d9b75",
     "upstream": "bikallem/compress@0.3.4",
-    "changes": "Internal portable implementation and package paths. 0.17.4: explicit bit reinterpretation, current syntax and explicit public derived methods; remove unused private LZ4 header helper where applicable. Retain upstream diagnostics and incremental Result state with audited declaration-level warning exceptions."
+    "upstream_file": "zstd/inflater.mbt",
+    "upstream_sha256": "e3c5564cfd955a7c04e0b63a2857673fd5240e1a12b35eb0e4e0e766362d9b75",
+    "license": "Apache-2.0",
+    "changes": "Applied an output limit to cumulative decompression for the MCAP adapter. Version 0.17.4 updated syntax and bit reinterpretation or public derived methods where applicable."
   },
   {
     "file": "types.mbt",
-    "upstream_sha256": "3cb07ef8d46ac98f44990f19159f651bdfc4fee15e885ead30204e8521b06dc7",
     "upstream": "bikallem/compress@0.3.4",
-    "changes": "Internal portable implementation and package paths. 0.17.4: explicit bit reinterpretation, current syntax and explicit public derived methods; remove unused private LZ4 header helper where applicable. Retain upstream diagnostics and incremental Result state with audited declaration-level warning exceptions."
+    "upstream_file": "zstd/types.mbt",
+    "upstream_sha256": "3cb07ef8d46ac98f44990f19159f651bdfc4fee15e885ead30204e8521b06dc7",
+    "license": "Apache-2.0",
+    "changes": "Set the maximum permitted window to 64 MiB and retained the 128 KiB block bound. Version 0.17.4 updated syntax and bit reinterpretation or public derived methods where applicable."
   }
 ]

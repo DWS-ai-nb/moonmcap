@@ -1,12 +1,12 @@
 # Third-party code and licenses
 
-## moonbitlang/async 0.20.2 — Apache-2.0
+## moonbitlang/async 0.22.5 — Apache-2.0
 
 Source: https://github.com/moonbitlang/async
 Published module: https://mooncakes.io/docs/moonbitlang/async
 
 The optional `asyncio` package uses the official coroutine runtime and JavaScript
-Promise bridge through a pinned dependency. No async runtime code is copied into
+Promise bridge through the dependency declared in `moon.mod`. No async runtime code is copied into
 the container core. Node file/network adapters, queues and MCAP operations are
 maintained in this repository. The dependency retains its upstream Apache-2.0 license.
 
@@ -26,8 +26,11 @@ Published module: https://mooncakes.io/docs/bikallem/compress
   in [runtime-sources.json](runtime-sources.json). Each adapted file carries a
   prominent source/license/change notice. Public MCAP interoperability tests
   continue to check LZ4 and Zstd output against independent implementations.
-- `internal/zstd/*.mbt` is derived from the `zstd` package of the published
-  version 0.3.4, not an original MCAP codec or a new compression algorithm.
+- The ten implementation files under `internal/zstd/` come from the `zstd`
+  package of published version 0.3.4. [zstd-source.json](zstd-source.json)
+  records upstream paths, original SHA-256 values and adapter changes. Its
+  `file` entries are relative to `internal/zstd/`. The separate regression
+  test is outside this source manifest.
 - Local changes add bounded block expansion and cumulative output checks,
   enlarge the adapter's permitted window to 64 MiB after preflight validation,
   and encode independent, explicitly offset 128 KiB blocks to keep noisy and large inputs within the format limits.
@@ -64,3 +67,32 @@ Source: https://github.com/foxglove/mcap
 interoperability. Python and its LZ4/Zstandard wheels are development tools,
 not runtime dependencies of the MoonBit library. Generated fixture tests are
 identified as such and excluded from implementation line counts.
+
+## Google Protocol Buffers well-known types
+
+Source: https://github.com/protocolbuffers/protobuf
+
+The serialized descriptor set in `protojson_fixture_test.mbt` includes the
+Google Protocol Buffers definitions for `timestamp.proto`, `duration.proto`,
+`wrappers.proto`, `struct.proto`, `empty.proto`, `field_mask.proto` and
+`any.proto` under `google/protobuf/`. [The generator](../tools/protojson_workflows.py)
+collects them alongside three local test definitions. The fixture records
+Python protobuf 6.33.0 as its generator. All seven descriptor byte strings
+were also matched against protobuf 7.36.2, the local distribution supplying
+[the Google copyright notice, conditions and disclaimer](Protobuf-LICENSE.txt).
+The Python runtime itself is not bundled.
+
+## ROS 2 CDR test definitions
+
+Source: https://gitlab.com/ternaris/rosbags
+
+The test fixture `cdr_fixture_test.mbt` was generated with rosbags 0.11.0
+from the ROS 2 Humble type store. The store carries the notice
+“Copyright 2020 - 2025 Ternaris” and the [Apache-2.0 license](Apache-2.0.txt).
+[The fixture generator](../tools/cdr_workflows.py) combines a local
+`demo/msg/Sample` message with Header, Time, Pose, Point and Quaternion
+field definitions, encodes the schema and synthetic data as hex, and checks
+an Empty message. Python package sources are not bundled.
+
+See [the distribution inventory](../docs/distribution-provenance.md) for
+the inherited fixtures, generated interfaces and separately fetched recordings.
