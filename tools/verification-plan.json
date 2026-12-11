@@ -429,6 +429,22 @@
     ],
     [
       "python",
+      "tools/clip_clock_interop.py"
+    ],
+    [
+      "python",
+      "tools/incident_preflight.py"
+    ],
+    [
+      "python",
+      "tools/clip_integrity.py"
+    ],
+    [
+      "node",
+      "tools/wasm_attachment_contracts.mjs"
+    ],
+    [
+      "python",
       "tools/package_audit.py"
     ],
     [
@@ -613,6 +629,22 @@
     [
       "python",
       "tools/incident_clip_contracts.py"
+    ],
+    [
+      "python",
+      "tools/clip_clock_interop.py"
+    ],
+    [
+      "python",
+      "tools/incident_preflight.py"
+    ],
+    [
+      "python",
+      "tools/clip_integrity.py"
+    ],
+    [
+      "node",
+      "tools/wasm_attachment_contracts.mjs"
     ],
     [
       "python",

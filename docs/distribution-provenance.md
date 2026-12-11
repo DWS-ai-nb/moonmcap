@@ -45,4 +45,4 @@ python third_party/verify_distribution.py
 python third_party/verify_distribution.py --upstream-dir _interop/provenance-review
 ```
 
-**核验限制**　未取得生成测试时的 protobuf 6.33.0 原始包，已逐字节比对随包 7 个标准描述符与本地 protobuf 7.36.2 的对应项。ROS 2 定义与合成消息使用 rosbags 0.11.0 重新生成并核对。指纹比对只能识别已知原件，不涵盖所有可能的派生数据。
+**核验限制**　将 [protobuf 6.33.0 的 Windows 发行包](https://pypi.org/pypi/protobuf/6.33.0/json) 与 PyPI 的 SHA-256 核对后，逐字节比对了七个标准描述符和包内 LICENSE，均与本项目一致。ROS 2 定义与合成消息使用 rosbags 0.11.0 重新生成并核对。指纹比对只能识别已知原件，不涵盖所有可能的派生数据。

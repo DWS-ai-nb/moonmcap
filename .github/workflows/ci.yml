@@ -109,6 +109,18 @@ jobs:
       - name: Check incident budgets, attachment retention and batch resume
         if: matrix.target == 'js'
         run: python tools/incident_clip_contracts.py
+      - name: Preserve unknown attachment creation times and reject genuine time overflow
+        if: matrix.target == 'js'
+        run: python tools/clip_clock_interop.py
+      - name: Validate incident and resume settings before opening any output
+        if: matrix.target == 'js'
+        run: python tools/incident_preflight.py
+      - name: Check independent CRCs, indexes and truncated cross-window payloads
+        if: matrix.target == 'js'
+        run: python tools/clip_integrity.py
+      - name: Verify Wasm staging ownership, descriptor reuse and publication errors
+        if: matrix.target == 'js'
+        run: node tools/wasm_attachment_contracts.mjs
       - name: Verify cross-file dataset queries
         if: matrix.target == 'js'
         run: python tools/dataset_workflows.py
@@ -298,6 +310,10 @@ jobs:
             _interop/clip-order/report.json
             _interop/clip-boundaries/report.json
             _interop/incident-clip-contracts/report.json
+            _interop/clip-clock/report.json
+            _interop/incident-preflight/report.json
+            _interop/clip-integrity/report.json
+            _interop/wasm-attachment/report.json
             _interop/distribution/report.json
             _interop/clip-install/archive.json
             _interop/installed/archive.json

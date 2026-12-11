@@ -112,7 +112,7 @@ def corrupt(source, destination):
     raise AssertionError("fixture missing DataEnd")
 
 
-def verify(path, sha, delta):
+def verify(path, sha, delta, *, size=SIZE):
     data = path.read_bytes()
     view = memoryview(data)
     # Python checks chunk and DataEnd CRCs, but skips Attachment and Footer CRCs.
@@ -128,7 +128,7 @@ def verify(path, sha, delta):
     attachment, = reader.iter_attachments()
     for item in (attachment, index):
         assert (item.name, item.media_type, item.create_time, item.log_time) == (NAME, MEDIA, 11 + delta, 12 + delta)
-    assert len(attachment.data) == index.data_size == SIZE
+    assert len(attachment.data) == index.data_size == size
     assert hashlib.sha256(attachment.data).hexdigest() == sha
     opcode, length = struct.unpack_from("<BQ", data, index.offset)
     assert opcode == Opcode.ATTACHMENT and index.length == 9 + length

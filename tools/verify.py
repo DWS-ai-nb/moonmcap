@@ -46,9 +46,12 @@ def main():
             for cmd in commands
         ]
     moon = os.environ.get("MOON", "moon")
-    executables = {"python": sys.executable, "moon": moon}
+    executables = {"python": sys.executable, "moon": moon, "node": os.environ.get("NODE", "node")}
     work = ROOT / "_interop/verification" / uuid.uuid4().hex
     work.mkdir(parents=True)
+    # A stopped run must not leave a previous success looking like the newest result.
+    latest = work.parent / "latest.json"
+    latest.unlink(missing_ok=True)
 
     def output(command):
         return subprocess.check_output(
@@ -107,7 +110,7 @@ def main():
         )[1],
         "runtime": {
             "moon": sanitize(output([moon, "version", "--all"])),
-            "node": output(["node", "--version"]),
+            "node": output([executables["node"], "--version"]),
             "python": platform.python_version(),
             "platform": platform.system(),
             "machine": platform.machine(),
@@ -194,7 +197,7 @@ def main():
             failure = "risk execution evidence: " + str(error)
     text = json.dumps(report, indent=2) + "\n"
     (work / "manifest.json").write_text(text, encoding="utf-8")
-    (ROOT / "_interop/verification/latest.json").write_text(text, encoding="utf-8")
+    latest.write_text(text, encoding="utf-8")
     print(
         "Verification " + report["result"] + ": " + str(work.relative_to(ROOT)),
         flush=True,

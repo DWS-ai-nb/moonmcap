@@ -28,8 +28,12 @@ python tools/verify_clip_install.py
 在干净的 Git 检出目录执行 `python tools/verify.py --profile clipping` 可一次完成专项复测。结果见 `_interop/verification/latest.json`。除上述用例外，还包括下列独立检查。
 
 - [附件边界](../tools/clip_boundaries.py) 覆盖 17 MiB 加 37 字节的非周期载荷、同名空附件、可选 CRC、超出 JS 安全整数的时间及已有目标保护。
+- [附件时间](../tools/clip_clock_interop.py) 比较向前与向后对齐、未知创建时间、已知时间下溢、域外校准和重建索引。运行 `python tools/clip_clock_interop.py` 获取逐例结果。
 - [声明与顺序](../tools/clip_order_interop.py) 核对无摘要输入的声明顺序和同一时间戳下超过 64 MiB 的消息组，分别执行正序与逆序裁剪。
 - [事件参数](../tools/incident_clip_contracts.py) 校验 100,001 条消息、跨块上下文、较大单帧、批次恢复和参数冲突。只写 copy_auxiliary=true 时会自动使用流式路径，显式关闭流式处理则会拒绝该组合。
+- [时间对齐](../tools/clip_clock_interop.py) 分别检查未知创建时间、非零时间下溢、上溢、过滤与分段校准。[MCAP 规范](https://mcap.dev/spec#attachment-op0x09) 要求未知创建时间写为零。
+- [完整性检查](../tools/clip_integrity.py) 使用 17 MiB 加 1 字节的附件，逐项改变长度、数据、索引和校验字段。外层 CRC 正确但内层错误的文件也要拒绝。
+- [事件预检](../tools/incident_preflight.py) 和 [Wasm 文件输出](../tools/wasm_attachment_contracts.mjs) 验证失败时不误写文件，已完成的目标可重新读取。
 - [分发检查](distribution-provenance.md) 直接读取候选 ZIP。安装测试复用同一份经审核的归档，离线安装及公开安装各有独立记录。
 
 ## 使用方式
@@ -50,7 +54,7 @@ node _build/js/debug/build/cmd/incident/incident.js clip input.mcap config.json 
 ```
 
 - **常规裁剪**　`stream_slice` 仅按查询条件筛选消息，保留全部附件与元数据。CLI 的 `slice` 保持原 JSON 摘要和独占发布语义。输出通道只保留被选消息使用的声明。
-- **筛选及对齐**　`stream_transform` 在附加筛选条件上使用原始附件头。示例将消息从 20 对齐到 1000，附件记录时间从 12 变为 992，创建时间从 11 变为 991，重新计算校验字段。时间溢出或下溢时拒绝输出。
+- **筛选及对齐**　`stream_transform` 在附加筛选条件上使用原始附件头。示例将消息从 20 对齐到 1000，附件记录时间从 12 变为 992，创建时间从 11 变为 991，重新计算校验字段。附件创建时间为 0 时按未提供处理，重建索引同步保留 0。其他时间字段发生溢出或下溢时拒绝输出。
 - **事件复现**　`open_clip_source` 先校验输入。缺少块索引时，保存声明、时间、频道和消息的物理位置，按时间及原顺序建立查询入口。将其交给 `stream_context_clip`，按需通过 `copy_clip_auxiliary` 携带原始附件。CLI 默认不复制辅助记录，须显式开启。
 
 ## 与十一月版本使用同一输入对照
