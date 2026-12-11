@@ -61,6 +61,65 @@ pub fn stream_transform(
   content? : JsonFilter,
   cancelled~ : () -> Bool = fn() { false },
 ) -> TransformReport raise McapError {
+  stream_transform_impl(
+    source,
+    storage,
+    output,
+    options,
+    external,
+    cancelled,
+    content?,
+  )
+}
+
+///|
+/// Select messages in Query order, prune unused declarations and keep all
+/// auxiliary records, as in slice_log. The source must be stable and seekable.
+/// Observers are provisional until success. Attachment positions refer to the
+/// input. Discard partial output on any error, including late CRC failure.
+pub fn stream_slice(
+  source : ReadSource,
+  storage : SortStorage,
+  output : WriteSink,
+  query : Query,
+  external~ : ExternalOptions = external_options(),
+  cancelled~ : () -> Bool = fn() { false },
+  on_schema? : (Schema) -> Unit,
+  on_channel? : (Channel) -> Unit,
+  on_message? : (Message) -> Unit,
+  on_metadata? : (Metadata) -> Unit,
+  on_attachment? : (AttachmentIndex) -> Unit,
+) -> TransformReport raise McapError {
+  stream_transform_impl(
+    source,
+    storage,
+    output,
+    { ..transform_options(), query, },
+    external,
+    cancelled,
+    on_schema?,
+    on_channel?,
+    on_message?,
+    on_metadata?,
+    on_attachment?,
+  )
+}
+
+///|
+fn stream_transform_impl(
+  source : ReadSource,
+  storage : SortStorage,
+  output : WriteSink,
+  options : TransformOptions,
+  external : ExternalOptions,
+  cancelled : () -> Bool,
+  content? : JsonFilter,
+  on_schema? : (Schema) -> Unit,
+  on_channel? : (Channel) -> Unit,
+  on_message? : (Message) -> Unit,
+  on_metadata? : (Metadata) -> Unit,
+  on_attachment? : (AttachmentIndex) -> Unit,
+) -> TransformReport raise McapError {
   let work : TemporaryWorkspace = {
     storage,
     maximum: external.spool_bytes,
@@ -80,13 +139,15 @@ pub fn stream_transform(
     let nested = sort_storage(id => work.create(id), id => (storage.open)(id), id => {
       work.remove(id)
     })
-    let sorted = external_merge(
+    let attachments : Array[(UInt32, AttachmentRef)] = []
+    let sorted = merge_for_transform(
       [source],
       nested,
       normalized_sink,
-      options=external,
-      cancelled~,
-      preserve_ids=true,
+      external,
+      cancelled,
+      true,
+      Some(attachments),
     )
     let normalized = (storage.open)(-1)
     let reader = open_reader(
@@ -137,6 +198,7 @@ pub fn stream_transform(
     let staged = new_stream_writer(
       work.create(-2),
       profile=declarations.header.profile,
+      options={ ..external.output, compression: Uncompressed, },
       limits=external.limits,
     )
     let used : Map[Int32, Bool] = Map([])
@@ -222,9 +284,15 @@ pub fn stream_transform(
     )
     for schema in prepared.declarations.schemas {
       writer.add_schema(schema)
+      if on_schema is Some(notify) {
+        notify(schema)
+      }
     }
     for channel in prepared.declarations.channels {
       writer.add_channel(channel)
+      if on_channel is Some(notify) {
+        notify(channel)
+      }
     }
     if selected > 0 {
       let cursor = prepared.cursor({
@@ -238,60 +306,82 @@ pub fn stream_transform(
           raise Invalid("stream transform cancelled")
         }
         writer.append(message)
+        if on_message is Some(notify) {
+          notify(message)
+        }
+      }
+    }
+    // Replay the original interleaving. Only the attachment index/offset was
+    // retained during normalization; no payload ever enters the sort spool.
+    let mut at = 0
+    let mut metadata_seen = 0U
+    fn emit_attachments() -> Unit raise McapError {
+      while at < attachments.length() && attachments[at].0 == metadata_seen {
+        check_range_cancel(cancelled)
+        let attachment = attachments[at].1
+        at += 1
+        let value = attachment.info()
+        if (
+            !options.attachment_names.is_empty() &&
+            !options.attachment_names.contains(value.name)
+          ) ||
+          (
+            !options.attachment_media_types.is_empty() &&
+            !options.attachment_media_types.contains(value.media_type)
+          ) ||
+          value.log_time < options.attachment_start ||
+          value.log_time > options.attachment_end {
+          continue
+        }
+        let mapped = match options.align_start {
+          None => value
+          Some(target) =>
+            {
+              ..value,
+              log_time: transform_clock(value.log_time, origin[0], target),
+              create_time: transform_clock(value.create_time, origin[0], target),
+            }
+        }
+        writer.write_attachment(mapped, consume => {
+          ignore(attachment.transfer(consume, cancelled))
+        })
+        if on_attachment is Some(notify) {
+          notify(mapped)
+        }
       }
     }
     ignore(
-      scan_source(
+      scan_source_streaming(
         normalized,
-        source_visitor(
-          attachment=value => {
-            if cancelled() {
-              raise Invalid("stream transform cancelled")
+        source_visitor(metadata=value => {
+          emit_attachments()
+          metadata_seen += 1U
+          if (
+              options.metadata_names.is_empty() ||
+              options.metadata_names.contains(value.name)
+            ) &&
+            options.metadata_entries.all(fn(pair) {
+              value.entries.contains(pair)
+            }) {
+            writer.add_metadata(value)
+            if on_metadata is Some(notify) {
+              notify(value)
             }
-            if (
-                !options.attachment_names.is_empty() &&
-                !options.attachment_names.contains(value.name)
-              ) ||
-              (
-                !options.attachment_media_types.is_empty() &&
-                !options.attachment_media_types.contains(value.media_type)
-              ) ||
-              value.log_time < options.attachment_start ||
-              value.log_time > options.attachment_end {
-              return
-            }
-            let mapped = match options.align_start {
-              None => value
-              Some(target) =>
-                {
-                  ..value,
-                  log_time: transform_clock(value.log_time, origin[0], target),
-                  create_time: transform_clock(
-                    value.create_time,
-                    origin[0],
-                    target,
-                  ),
-                }
-            }
-            writer.add_attachment(mapped)
-          },
-          metadata=value => {
-            if (
-                options.metadata_names.is_empty() ||
-                options.metadata_names.contains(value.name)
-              ) &&
-              options.metadata_entries.all(fn(pair) {
-                value.entries.contains(pair)
-              }) {
-              writer.add_metadata(value)
-            }
-          },
-        ),
+          }
+        }),
+        attachment_ref=_ => {
+          raise Invalid("unexpected attachment in transform spool")
+        },
         limits=external.limits,
         declaration_bytes=external.declaration_bytes,
         cancelled~,
       ),
     )
+    emit_attachments()
+    if at != attachments.length() {
+      raise Invalid("transform spool lost metadata")
+    }
+    check_range_cancel(cancelled)
     let progress = writer.finish()
     Ok({
       input_messages: sorted.messages,

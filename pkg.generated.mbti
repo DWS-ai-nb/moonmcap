@@ -225,6 +225,8 @@ pub fn normalized_field(String, String) -> NormalizedField
 
 pub fn normalizing_decoder(PayloadDecoder, Array[NormalizedField]) -> PayloadDecoder raise McapError
 
+pub fn open_clip_source(ReadSource, limits? : Limits, index_bytes? : Int32, declaration_bytes? : Int32, cache_bytes? : Int32, cancelled? : () -> Bool) -> QuerySource raise McapError
+
 pub fn open_dataset(Array[QuerySource], limits? : Limits, declaration_bytes? : Int32, max_sources? : Int32) -> Dataset raise McapError
 
 pub fn open_disk_sidecar(ReadSource, ReadSource, IndexVerification, limits? : Limits, declaration_bytes? : Int32, cache_pages? : Int32, chunk_cache_bytes? : Int32, index_bytes? : UInt64) -> DiskSidecarReader raise McapError
@@ -326,6 +328,8 @@ pub fn stream_context_clip(QuerySource, WriteSink, UInt64, UInt64, topics? : Arr
 pub fn stream_options() -> StreamOptions
 
 pub fn stream_rewrite_payload(ReadSource, WriteSink, Array[PayloadEdit], topics? : Array[String], rewriter? : PayloadRewriter, copy_auxiliary? : Bool, options? : StreamOptions, limits? : Limits, cancelled? : () -> Bool) -> Json raise McapError
+
+pub fn stream_slice(ReadSource, SortStorage, WriteSink, Query, external? : ExternalOptions, cancelled? : () -> Bool, on_schema? : (Schema) -> Unit, on_channel? : (Channel) -> Unit, on_message? : (Message) -> Unit, on_metadata? : (Metadata) -> Unit, on_attachment? : (AttachmentIndex) -> Unit) -> TransformReport raise McapError
 
 pub fn stream_transform(ReadSource, SortStorage, WriteSink, TransformOptions, external? : ExternalOptions, content? : JsonFilter, cancelled? : () -> Bool) -> TransformReport raise McapError
 

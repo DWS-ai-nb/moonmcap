@@ -56,46 +56,13 @@ pub fn build_sidecar(
     summary_bytes=declaration_bytes,
     fallback_bytes=0,
   )
-  let declarations = { ..empty_log(), header: reader.declarations.header, }
-  let entries : Array[SidecarEntry] = []
-  let retained = [
-    128 + identity.length() + encode_header(declarations.header).length(),
-  ]
-  let reserve = fn(size : Int32) -> Unit raise McapError {
-    if size > index_bytes - retained[0] {
-      raise Invalid("sidecar index byte budget exceeded")
-    }
-    retained[0] += size
-  }
-  ignore(
-    scan_source(
-      source,
-      source_visitor(
-        schema=value => {
-          reserve(encode_schema(value).length() + 9)
-          add_schema(declarations, value)
-        },
-        channel=value => {
-          reserve(encode_channel(value).length() + 9)
-          add_channel(declarations, value)
-        },
-        message=(message, location) => {
-          reserve(26)
-          entries.push({
-            time: message.log_time,
-            channel: message.channel_id,
-            location,
-          })
-        },
-      ),
-      limits~,
-      declaration_bytes~,
-      cancelled~,
-    ),
+  let (declarations, entries, _) = collect_locations(
+    reader,
+    identity.length(),
+    index_bytes,
+    declaration_bytes,
+    cancelled,
   )
-  if cancelled() {
-    raise Invalid("sidecar build cancelled")
-  }
   let digest = checked_digest(fingerprint(source))
   let body = @buffer.Buffer::Buffer()
   body.write_uint_le(1U)
@@ -240,6 +207,86 @@ pub fn open_sidecar(
       false
     }
   }
+  location_index(
+    source,
+    declarations,
+    entries,
+    limits,
+    digest,
+    content_verified,
+    bytes.length(),
+    cache_bytes,
+  )
+}
+
+///|
+/// Collect only declarations and message locations. The byte budget is over
+/// the encoded index, not the sum of message and attachment payload sizes.
+fn collect_locations(
+  reader : RangeReader,
+  identity_bytes : Int32,
+  index_bytes : Int32,
+  declaration_bytes : Int32,
+  cancelled : () -> Bool,
+) -> (Log, Array[SidecarEntry], Int32) raise McapError {
+  let source = reader.source
+  let limits = reader.limits
+  let declarations = { ..empty_log(), header: reader.declarations.header, }
+  let entries : Array[SidecarEntry] = []
+  let retained = [
+    128 + identity_bytes + encode_header(declarations.header).length(),
+  ]
+  let reserve = fn(size : Int32) -> Unit raise McapError {
+    if size > index_bytes - retained[0] {
+      raise Invalid("sidecar index byte budget exceeded")
+    }
+    retained[0] += size
+  }
+  reserve(0)
+  ignore(
+    scan_source_streaming(
+      source,
+      source_visitor(
+        schema=value => {
+          reserve(encode_schema(value).length() + 9)
+          add_schema(declarations, value)
+        },
+        channel=value => {
+          reserve(encode_channel(value).length() + 9)
+          add_channel(declarations, value)
+        },
+        message=(message, location) => {
+          reserve(26)
+          entries.push({
+            time: message.log_time,
+            channel: message.channel_id,
+            location,
+          })
+        },
+      ),
+      attachment_ref=fn(_) { () },
+      limits~,
+      declaration_bytes~,
+      cancelled~,
+    ),
+  )
+  if cancelled() {
+    raise Invalid("sidecar build cancelled")
+  }
+  (declarations, entries, retained[0])
+}
+
+///|
+fn location_index(
+  source : ReadSource,
+  declarations : Log,
+  entries : Array[SidecarEntry],
+  limits : Limits,
+  digest : String,
+  content_verified : Bool,
+  index_bytes : Int32,
+  cache_bytes : Int32,
+) -> SidecarReader {
   let positions = Array::makei(entries.length(), fn(i) { i })
   positions.sort_by(fn(a, b) {
     if entries[a].time == entries[b].time {
@@ -256,7 +303,7 @@ pub fn open_sidecar(
     limits,
     digest,
     content_verified,
-    index_bytes: bytes.length(),
+    index_bytes,
     cache_budget: cache_bytes,
     cached_offset: None,
     cached_span: 0,

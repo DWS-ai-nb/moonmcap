@@ -212,3 +212,51 @@ pub fn copy_clip_auxiliary(
     },
   )
 }
+
+///|
+/// Validate a stable, seekable recording before clipping. A missing chunk index
+/// uses a transient message-location index instead of a whole-file fallback.
+/// index_bytes caps the encoded location table and declarations, not process RSS.
+/// The caller keeps the source open and immutable until the last cursor closes.
+pub fn open_clip_source(
+  source : ReadSource,
+  limits~ : Limits = default_limits(),
+  index_bytes~ : Int32 = 32 * 1024 * 1024,
+  declaration_bytes~ : Int32 = 8 * 1024 * 1024,
+  cache_bytes~ : Int32 = 8 * 1024 * 1024,
+  cancelled~ : () -> Bool = fn() { false },
+) -> QuerySource raise McapError {
+  if index_bytes < 0 {
+    raise Invalid("negative clip index budget")
+  }
+  check_range_cancel(cancelled)
+  let reader = open_reader(
+    source,
+    limits~,
+    cache_bytes~,
+    summary_bytes=declaration_bytes,
+    fallback_bytes=0,
+  )
+  if !reader.indexes.is_empty() {
+    ignore(
+      scan_source_streaming(
+        source,
+        source_visitor(),
+        attachment_ref=fn(_) { () },
+        limits~,
+        declaration_bytes~,
+        cancelled~,
+      ),
+    )
+    return reader.query_source()
+  }
+  let (declarations, entries, used) = collect_locations(
+    reader, 0, index_bytes, declaration_bytes, cancelled,
+  )
+  // This index is tied to the current handle, never exported or reused by digest.
+  let index = location_index(
+    source, declarations, entries, limits, "", false, used, cache_bytes,
+  )
+  check_range_cancel(cancelled)
+  index.query_source()
+}

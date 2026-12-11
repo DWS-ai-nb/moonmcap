@@ -539,6 +539,30 @@ pub fn external_merge(
   cancelled~ : () -> Bool = fn() { false },
   preserve_ids~ : Bool = false,
 ) -> ExternalReport raise McapError {
+  merge_for_transform(
+    sources,
+    storage,
+    output,
+    options,
+    cancelled,
+    preserve_ids,
+    None,
+  )
+}
+
+///|
+/// When transforming a single stable source, keep only a bounded list of
+/// references, ordered by the number of metadata records preceding each one.
+/// ingest_attachment still checks every input CRC, including excluded payloads.
+fn merge_for_transform(
+  sources : Array[ReadSource],
+  storage : SortStorage,
+  output : WriteSink,
+  options : ExternalOptions,
+  cancelled : () -> Bool,
+  preserve_ids : Bool,
+  deferred : Array[(UInt32, AttachmentRef)]?,
+) -> ExternalReport raise McapError {
   let session : SortSession = {
     observer: None,
     trace: None,
@@ -587,7 +611,13 @@ pub fn external_merge(
     )
     let runs = []
     for source in sources {
-      session.ingest(source, global, writer, runs)
+      match deferred {
+        None => session.ingest(source, global, writer, runs)
+        Some(refs) =>
+          session.ingest(source, global, writer, runs, attachment_ref=attachment => {
+            refs.push((writer.metadata, attachment))
+          })
+      }
     }
     if session.flush_run() is Some(id) {
       runs.push(id)
