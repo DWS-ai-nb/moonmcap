@@ -27,6 +27,6 @@ python tools/batch_workflows.py
 
 多个来源映射到同一主题时仍保留不同 channel ID、schema、编码和元数据；不静默混合不兼容声明。不同通道即使同主题，也独立采样。默认不去重消息、附件或元数据。
 
-时间对齐对所有选中消息的 log_time/publish_time 和附件的 log_time/create_time 施加同一平移。任何字段溢出/下溢则整个操作报错，不截断、不钳制。附件筛选发生在对齐之前。
+时间对齐会统一平移选中消息的 log_time / publish_time、附件的 log_time 以及已知的 create_time。按 [MCAP 附件规范](https://mcap.dev/spec#attachment-op0x09)，未提供创建时间时 create_time 为 0，平移后在附件记录和索引中仍为 0。这个约定只适用于附件创建时间。其他时间字段即使为 0 也须参与计算。发生溢出或下溢时整个操作报错。附件筛选发生在对齐之前。
 
 本页的 `transform_log` 与 `transform` 路径使用内存 Log，受完整输入文件预算限制。较大输入可使用已经提供的 [流式变换](stream-transform.md) 与 [磁盘外部归并](external-merge.md)，按相应接口的预算运行。写出重建声明引用、Statistics、索引及 CRC，并由官方读者检查。

@@ -404,7 +404,12 @@ fn stream_transform_impl(
             {
               ..value,
               log_time: transform_clock(value.log_time, origin[0], target),
-              create_time: transform_clock(value.create_time, origin[0], target),
+              // Preserve the MCAP unknown creation time in both record and index.
+              create_time: if value.create_time == 0UL {
+                0UL
+              } else {
+                transform_clock(value.create_time, origin[0], target)
+              },
             }
         }
         writer.write_attachment(mapped, consume => {

@@ -127,7 +127,7 @@ node _build/js/debug/build/cmd/incident/incident.js clock examples/files/zstd-su
 
 `QuerySource.calibrate_time` 提供查询视图：时间条件和 offset/limit 在映射后应用，原输入不变。为避免逆映射取整漏查，先扫描原始校准域再精确筛选，**未承诺校正时间的索引加速**；默认视图只包含首末锚点源时间之间的数据。排序沿用原始源时间顺序，映射取整造成相同时间时保留此稳定次序。
 
-`calibrate_log` 默认修改消息及附件的 log_time，保留 publish_time/create_time；只有 same_publish_clock=true 才声明这些时钟同源并一起映射。载荷内部的 header.stamp 等字段始终不修改。文件重写先按源 log_time 稳定排序，使映射取整后的并列顺序与查询视图一致；writer 重新生成 Statistics、索引和 CRC，原侧车不能用于新文件。映射及策略写入 `moonmcap.clock-map` 元数据。
+`calibrate_log` 默认修改消息及附件的 log_time，保留 publish_time/create_time；只有 same_publish_clock=true 才声明这些时钟同源并一起映射。附件 create_time 为 0 时表示未提供，始终保留 0，不对该值执行域检查或外推。载荷内部的 header.stamp 等字段始终不修改。文件重写先按源 log_time 稳定排序，使映射取整后的并列顺序与查询视图一致；writer 重新生成 Statistics、索引和 CRC，原侧车不能用于新文件。映射及策略写入 `moonmcap.clock-map` 元数据。
 
 `ClockMap.residuals` 接受独立 probes，报告预测减参考值的有符号纳秒残差；锚点本身插值为零不能证明准确。CLI 的 probes 可省略。CLI 的时钟重写默认 `max_file_bytes` 为 64 MiB，普通单条记录另有 16 MiB 上限。提高整文件预算无法让此命令处理 17 MiB 附件。需要只调整时间原点且保留大附件时，可使用 [stream-transform](cli.md#流式裁剪与附件筛选) 的 `--align-start`，它只做固定偏移，不执行分段时钟映射。
 

@@ -64,7 +64,7 @@ node _build/js/debug/build/cmd/mcap/mcap.js validate-range imu-filtered.mcap
 node _build/js/debug/build/cmd/mcap/mcap.js attachment-catalog imu-filtered.mcap
 ```
 
-`stream-transform` 必须提供 `--temp-dir`。附件可以按原始名称、媒体类型和记录时间筛选，元数据可以按名称和键值筛选。消息窗口与附件窗口独立，后者使用 `--attachment-start` 和 `--attachment-end`。若指定 `--align-start`，以选中消息中最早的 `log_time` 为基准，统一平移消息的记录和发布时间、保留附件的记录和创建时间。没有选中消息或有时间溢出时无法对齐。该命令支持 `--where`，不支持改变载荷的字段投影。详见 [变换顺序](batch-transform.md) 和 [大附件对照](december-clipping.md)。
+`stream-transform` 必须提供 `--temp-dir`。附件可以按原始名称、媒体类型和记录时间筛选，元数据可以按名称和键值筛选。消息窗口与附件窗口独立，后者使用 `--attachment-start` 和 `--attachment-end`。若指定 `--align-start`，以选中消息中最早的 `log_time` 为基准，统一平移消息的记录和发布时间、保留附件的记录时间和已知创建时间。附件创建时间为 0 时表示未提供，写出记录和索引都保留 0。没有选中消息或有时间溢出时无法对齐。该命令支持 `--where`，不支持改变载荷的字段投影。详见 [变换顺序](batch-transform.md) 和 [大附件对照](december-clipping.md)。
 
 **资源边界。** 两个命令都要求可定位、处理期间保持不变的源文件。先对输入消息做外部排序，再选取、写出消息和回读源附件。临时空间包括排序段、归一化输入和选中消息的中间文件。附件只暂存引用，载荷按最多 64 KiB 分段读写。这个分段大小不约束普通记录、整块解压、其他读写或进程 RSS。要在保留大附件的同时提取上下文，参见 [incident clip](stream-context.md)。
 

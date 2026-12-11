@@ -153,7 +153,12 @@ pub fn shift_time(
     result.attachments[i] = {
       ..attachment,
       log_time: shift_clock(attachment.log_time, magnitude, backwards),
-      create_time: shift_clock(attachment.create_time, magnitude, backwards),
+      // MCAP stores an unavailable creation time as zero, not an epoch to shift.
+      create_time: if attachment.create_time == 0UL {
+        0UL
+      } else {
+        shift_clock(attachment.create_time, magnitude, backwards)
+      },
     }
   }
   result

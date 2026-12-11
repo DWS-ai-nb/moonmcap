@@ -210,7 +210,7 @@ pub fn calibrate_log(
   let attachments = log.attachments.map(a => {
     ..a,
     log_time: mapping.map(a.log_time),
-    create_time: if same_publish_clock {
+    create_time: if same_publish_clock && a.create_time != 0UL {
       mapping.map(a.create_time)
     } else {
       a.create_time
