@@ -1,5 +1,7 @@
 # 文档导航
 
+[十二月大附件裁剪与安装核验](december-clipping.md) 覆盖三个裁剪入口、失败用例和本地包验证。
+
 质量与使用入口：[入口选择](entry-points.md)、[静态检查](static-checks.md)、[风险覆盖](risk-coverage.md)、[SO-101 完整示例](../examples/so101/README.md)。
 
 从 [首次使用](quickstart.md) 开始；选择入口前阅读 [支持范围](scope.md)。

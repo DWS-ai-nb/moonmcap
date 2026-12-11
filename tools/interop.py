@@ -88,11 +88,11 @@ version = re.search(
     r'^version = "([^"]+)"', (ROOT / "moon.mod").read_text(encoding="utf-8"), re.M
 )[1]
 (consumer / "moon.mod").write_text(
-    f'name = "local/reference-fixtures"\nversion = "0.0.1"\nimport {{ "LilaLola67/moonmcap@{version}", }}\n',
+    f'name = "local/reference-fixtures"\nversion = "0.0.1"\nimport {{ "DWS-ai-nb/moonmcap@{version}", }}\n',
     encoding="utf-8",
 )
 (consumer / "moon.pkg").write_text(
-    'import { "LilaLola67/moonmcap" @moonmcap, }\n', encoding="utf-8"
+    'import { "DWS-ai-nb/moonmcap" @moonmcap, }\n', encoding="utf-8"
 )
 (work / "moon.work").write_text(
     "members = [" + json.dumps(ROOT.as_posix(), ensure_ascii=False) + ', "consumer"]\n',

@@ -1,9 +1,9 @@
 supported_targets = "js"
 
 import {
-  "LilaLola67/moonmcap" @mcap,
-  "LilaLola67/moonmcap/asyncio" @aio,
-  "LilaLola67/moonmcap/nodeio",
+  "DWS-ai-nb/moonmcap" @mcap,
+  "DWS-ai-nb/moonmcap/asyncio" @aio,
+  "DWS-ai-nb/moonmcap/nodeio",
   "moonbitlang/async",
   "moonbitlang/async/js_async",
   "moonbitlang/core/encoding/utf8",

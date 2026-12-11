@@ -30,12 +30,16 @@ moon run cmd/mcap --target js -- rewrite input.mcap --compression zstd --output 
 | --chunk-messages N | MCAP 输出每块消息数，默认 256 |
 | --format json/csv | query 导出格式，默认 json；inspect 为 json |
 | --cache-bytes N | query 解压缓存预算，默认 8 MiB |
-| --max-file-bytes N | 完整读取的编码文件预算，默认 64 MiB；merge 为全部输入合计 |
+| --max-file-bytes N | 整件读取默认 64 MiB，merge 合计计算。slice 默认不限制输入文件总长，显式指定时按文件大小拒绝超限输入 |
+| --temp-dir DIR / --spool-bytes N | slice 和 stream-transform 使用的临时目录和排序空间。slice 默认在目标目录暂存，两者空间默认 512 MiB，附件载荷不进入排序文件 |
+| --chunk-bytes N | slice 和 stream-transform 的单块未压缩字节上限，31 至 16777088。slice 默认取 run-bytes 减 12 并限制在上述范围内，默认 2097140。stream-transform 默认 262144 |
 | --full | query 先执行完整容器校验；受完整读取预算约束 |
 
 query 使用 RangeReader 的磁盘消息游标；快速模式只校验摘要和已读取块，在 JSON diagnostics 中明确标记 full_validation=false。无索引时使用有预算的完整扫描回退。NDJSON 逐条输出；普通 JSON/CSV 按查询 limit 收集返回消息。
 
-inspect、slice、merge、recover、rewrite 在内存中读取、校验和处理数据。slice 默认保留原附件和元数据；recover 只恢复连续有效前缀，将停止位置/原因写到标准错误。JSON 消息时间使用字符串，负载使用 data_hex；显式 --where/--select 增加 JSON 内容解析与 decoded 字段。CSV 使用 CRLF 并将 topic 包在引号中。
+slice 分段校验并复制全部原附件和元数据，查询条件只筛选消息。单条消息需要至少载荷长度加 31 字节的块预算，以及载荷长度加 43 字节的 `--run-bytes` 预算。附件载荷独立按 64 KiB 分段。过滤附件或调整时间请使用 [流式变换](december-clipping.md)。
+
+inspect、merge、recover、rewrite 在内存中读取、校验和处理数据。recover 只恢复连续有效前缀，将停止位置/原因写到标准错误。JSON 消息时间使用字符串，负载使用 data_hex；显式 --where/--select 增加 JSON 内容解析与 decoded 字段。CSV 使用 CRLF 并将 topic 包在引号中。
 
 输出路径必须不存在，包括作为输出的输入文件自身。先在同目录完整写入并同步临时文件，再通过硬链接独占发布，避免读到半成品或覆盖已有文件；文件系统必须支持同目录硬链接。不支持时报告失败，不退回覆盖写入。参数错误不产生输出；提交前失败尽力清理本次临时文件。硬链接成功后的清理失败返回 `output published`，完整目标可能已存在，且不会回滚删除；详见 [提交边界](architecture.md)。不保证跨断电的目录持久性。
 

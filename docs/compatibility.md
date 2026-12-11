@@ -125,8 +125,8 @@ provides real host IO, rotating recordings and [HTTP ranges](http-source.md).
 attachments and metadata, with separate limits for declarations, input chunks and output summary.
 [Independent recovery](block-recovery.md) requires CRC-checked summary indexes and individual
 chunks and explicitly reports partial extraction; prefix recovery remains unchanged.
-These additions retain the container/compression boundary above. The module is distributed as
-`LilaLola67/moonmcap@0.17.5` on Mooncakes; GitHub contains the complete source and reproduction tools.
+The upstream module is `LilaLola67/moonmcap@0.17.5`. This fork uses
+`DWS-ai-nb/moonmcap@0.18.0`. See [distribution checks](distribution.md) for the distinction between local and registry verification.
 
 Sources: [MCAP specification](https://mcap.dev/spec),
 [compression registry](https://mcap.dev/spec/registry),

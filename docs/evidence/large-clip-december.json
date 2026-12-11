@@ -1,0 +1,114 @@
+{
+  "attachment_bytes": 17825792,
+  "sha256": "974bc06af36c4743d97e1b0e2efcade8f7ef330ee260ea3d6aea0b963e0775ab",
+  "checks": [
+    {
+      "command": "slice",
+      "fixture": "indexed-zstd.mcap",
+      "exit": 0,
+      "max_read": 65536,
+      "max_write": 65536,
+      "read": 36120322,
+      "write": 17828167
+    },
+    {
+      "command": "slice",
+      "fixture": "indexed-zstd-corrupt.mcap",
+      "exit": 2,
+      "max_read": 65536,
+      "max_write": 32,
+      "read": 18288965,
+      "write": 40
+    },
+    {
+      "command": "stream-transform",
+      "fixture": "indexed-zstd.mcap",
+      "exit": 0,
+      "max_read": 65536,
+      "max_write": 65536,
+      "read": 35988076,
+      "write": 17828167
+    },
+    {
+      "command": "stream-transform",
+      "fixture": "indexed-zstd-corrupt.mcap",
+      "exit": 2,
+      "max_read": 65536,
+      "max_write": 32,
+      "read": 18156719,
+      "write": 40
+    },
+    {
+      "command": "incident",
+      "fixture": "indexed-zstd.mcap",
+      "exit": 0,
+      "max_read": 65536,
+      "max_write": 65536,
+      "read": 72100997,
+      "write": 17827083
+    },
+    {
+      "command": "incident",
+      "fixture": "indexed-zstd-corrupt.mcap",
+      "exit": 2,
+      "max_read": 65536,
+      "max_write": 0,
+      "read": 18288965,
+      "write": 0
+    },
+    {
+      "command": "slice",
+      "fixture": "unindexed-no-summary.mcap",
+      "exit": 0,
+      "max_read": 65536,
+      "max_write": 65536,
+      "read": 36114970,
+      "write": 17828167
+    },
+    {
+      "command": "slice",
+      "fixture": "unindexed-no-summary-corrupt.mcap",
+      "exit": 2,
+      "max_read": 65536,
+      "max_write": 35,
+      "read": 18285007,
+      "write": 109
+    },
+    {
+      "command": "stream-transform",
+      "fixture": "unindexed-no-summary.mcap",
+      "exit": 0,
+      "max_read": 65536,
+      "max_write": 65536,
+      "read": 35983811,
+      "write": 17828167
+    },
+    {
+      "command": "stream-transform",
+      "fixture": "unindexed-no-summary-corrupt.mcap",
+      "exit": 2,
+      "max_read": 65536,
+      "max_write": 35,
+      "read": 18153848,
+      "write": 109
+    },
+    {
+      "command": "incident",
+      "fixture": "unindexed-no-summary.mcap",
+      "exit": 0,
+      "max_read": 65536,
+      "max_write": 65536,
+      "read": 72091486,
+      "write": 17827083
+    },
+    {
+      "command": "incident",
+      "fixture": "unindexed-no-summary-corrupt.mcap",
+      "exit": 2,
+      "max_read": 65536,
+      "max_write": 0,
+      "read": 18285007,
+      "write": 0
+    }
+  ]
+}

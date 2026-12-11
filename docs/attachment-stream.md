@@ -82,7 +82,7 @@ Wasm 文件入口在 Node 中加载真实编译产物，范围读取、输出提
 
 ## 在其他 MoonBit 项目中引用本期源码
 
-把按 README 克隆的 `moonmcap` 与你的 `consumer` 项目放在同一父目录。父目录的 `moon.work` 指定两个成员，这样模块名继续沿用上游，依赖解析会使用本期源码。
+把按 README 克隆的 `moonmcap` 与你的 `consumer` 项目放在同一父目录。父目录的 `moon.work` 指定两个成员，这样使用方会解析到本分支的模块，且不会误装上游同名库。
 
 ```text
 members = ["moonmcap", "consumer"]
@@ -95,7 +95,7 @@ name = "example/attachment-consumer"
 version = "0.0.1"
 
 import {
-  "LilaLola67/moonmcap@0.17.5",
+  "DWS-ai-nb/moonmcap@0.18.0",
 }
 ```
 
@@ -103,7 +103,7 @@ import {
 
 ```text
 import {
-  "LilaLola67/moonmcap" @mcap,
+  "DWS-ai-nb/moonmcap" @mcap,
   "moonbitlang/core/buffer",
 }
 pkgtype(kind:"executable")

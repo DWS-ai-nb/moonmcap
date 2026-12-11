@@ -1,7 +1,7 @@
 # 按需读取与块缓存
 
 ```moonbit
-let source = @nodeio.open_file("input.mcap") // JS，导入 LilaLola67/moonmcap/nodeio
+let source = @nodeio.open_file("input.mcap") // JS，导入 DWS-ai-nb/moonmcap/nodeio
 let reader = @mcap.open_reader(source, cache_bytes=8 * 1024 * 1024)
 let messages = reader.query({ ..@mcap.all_query(), topics: ["/imu"], start_time: 20UL, end_time: 30UL, })
 let diagnostics = reader.diagnostics()

@@ -15,7 +15,7 @@ import uuid
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULE = "LilaLola67/moonmcap"
+MODULE = "DWS-ai-nb/moonmcap"
 API = "https://api.github.com/repos/" + MODULE
 
 
@@ -104,7 +104,8 @@ def main():
     required = {
         "core (js)",
         "core (wasm)",
-        "current-toolchain",
+        "current-toolchain-async-0.22.10 (js)",
+        "current-toolchain-async-0.22.10 (wasm)",
         "platform-ubuntu-latest-node-22.3.0",
         "platform-windows-latest-node-22.3.0",
         "platform-windows-latest-node-22",
@@ -132,11 +133,21 @@ def main():
         and installed["fresh_consumer"]
         and not installed["source_path_override"]
     )
+    subprocess.run(
+        [sys.executable, "tools/verify_clip_install.py", "--registry"],
+        cwd=ROOT, check=True, timeout=900,
+    )
+    clip = json.loads(
+        (ROOT / "_interop/clip-install/registry.json").read_text(encoding="utf-8")
+    )
+    assert clip["registry_install"] and clip["version"] == args.version
+    assert clip["targets"] == ["js", "wasm"] and clip["module"] == MODULE
     docs_url = "https://mooncakes.io/docs/" + MODULE
     docs = fetch(docs_url).decode("utf-8")
     assert args.version in docs, "hosted latest API docs have not caught up"
     report = {
         "result": "passed",
+        "clip_consumer": clip,
         "version": args.version,
         "commit": args.commit,
         "tree": git("rev-parse", args.commit + "^{tree}"),

@@ -8,7 +8,7 @@ import {
   "moonbitlang/core/string",
   "moonbitlang/core/double",
   "moonbitlang/core/math",
-  "LilaLola67/moonmcap/internal/lz4",
-  "LilaLola67/moonmcap/internal/checksum",
-  "LilaLola67/moonmcap/internal/zstd",
+  "DWS-ai-nb/moonmcap/internal/lz4",
+  "DWS-ai-nb/moonmcap/internal/checksum",
+  "DWS-ai-nb/moonmcap/internal/zstd",
 }

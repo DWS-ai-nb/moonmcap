@@ -9,9 +9,9 @@
 //   "moonbitlang/x@0.4.6",
 // }
 
-name = "LilaLola67/moonmcap"
+name = "DWS-ai-nb/moonmcap"
 
-version = "0.17.5"
+version = "0.18.0"
 
 readme = "README.md"
 
@@ -23,7 +23,7 @@ keywords = [ "mcap", "robotics", "binary", "logging", "index" ]
 
 preferred_target = "js"
 
-description = "MoonBit-native MCAP message-log codec, indexed queries and file transformations"
+description = "MoonMCAP fork with bounded attachment clipping, validation and unindexed queries"
 
 import {
   "moonbitlang/async@0.20.2",

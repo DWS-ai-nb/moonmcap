@@ -1,7 +1,7 @@
 supported_targets = "js"
 
 import {
-  "LilaLola67/moonmcap" @mcap,
+  "DWS-ai-nb/moonmcap" @mcap,
   "moonbitlang/core/json",
 }
 

@@ -96,7 +96,7 @@ pub(all) struct Log {
 ///|
 pub fn empty_log(profile~ : String = "") -> Log {
   {
-    header: { profile, library: "moonmcap/0.17.5", },
+    header: { profile, library: "moonmcap/0.18.0", },
     schemas: [],
     channels: [],
     messages: [],

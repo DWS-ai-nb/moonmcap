@@ -1,6 +1,6 @@
 import {
-  "LilaLola67/moonmcap/internal/checksum",
-  "LilaLola67/moonmcap/internal/blit",
+  "DWS-ai-nb/moonmcap/internal/checksum",
+  "DWS-ai-nb/moonmcap/internal/blit",
 }
 
 import {

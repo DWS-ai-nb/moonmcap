@@ -1,8 +1,8 @@
 supported_targets = "js"
 
 import {
-  "LilaLola67/moonmcap" @core,
-  "LilaLola67/moonmcap/nodeio",
+  "DWS-ai-nb/moonmcap" @core,
+  "DWS-ai-nb/moonmcap/nodeio",
   "moonbitlang/core/encoding/utf8",
 }
 

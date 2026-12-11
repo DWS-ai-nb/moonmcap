@@ -1,6 +1,6 @@
 # 异步读写与分段录制
 
-导入 `LilaLola67/moonmcap/asyncio`，在 async 函数中使用 `open_file`、`open_reader`、`AsyncCursor::next_page`；使用 `create_sink`、`new_writer`、`append/flush/finish` 进行异步输出。Node 文件适配器使用 fs/promises，核心编码、校验和排序仍在 MoonBit 中执行。原有同步接口保持可用。
+导入 `DWS-ai-nb/moonmcap/asyncio`，在 async 函数中使用 `open_file`、`open_reader`、`AsyncCursor::next_page`；使用 `create_sink`、`new_writer`、`append/flush/finish` 进行异步输出。Node 文件适配器使用 fs/promises，核心编码、校验和排序仍在 MoonBit 中执行。原有同步接口保持可用。
 
 ```sh
 moon run cmd/async --target js -- query examples/files/zstd-summary.mcap /imu 20000000000 30000000000

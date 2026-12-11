@@ -1,8 +1,8 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "LilaLola67/moonmcap/asyncio"
+package "DWS-ai-nb/moonmcap/asyncio"
 
 import {
-  "LilaLola67/moonmcap",
+  "DWS-ai-nb/moonmcap",
 }
 
 // Values

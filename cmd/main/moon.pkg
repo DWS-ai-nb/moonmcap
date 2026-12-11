@@ -1,5 +1,5 @@
 import {
-  "LilaLola67/moonmcap" @lib,
+  "DWS-ai-nb/moonmcap" @lib,
 }
 
 pkgtype(kind: "executable")

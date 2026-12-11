@@ -62,9 +62,9 @@ async fn smoke() -> Unit {
 async fn main { smoke() catch { @mcap.Invalid(reason)=>abort(reason); error=>abort("\{error}") } }
 """
 PACKAGE = r"""import {
- "LilaLola67/moonmcap" @mcap,
- "LilaLola67/moonmcap/nodeio",
- "LilaLola67/moonmcap/asyncio" @aio,
+ "DWS-ai-nb/moonmcap" @mcap,
+ "DWS-ai-nb/moonmcap/nodeio",
+ "DWS-ai-nb/moonmcap/asyncio" @aio,
  "moonbitlang/async",
  "moonbitlang/async/js_async",
  "moonbitlang/core/buffer",
@@ -75,7 +75,7 @@ pkgtype(kind:"executable")
 WORKER = r"""///|
 fn main { @aio.run_codec_worker() catch {@mcap.Invalid(reason)=>abort(reason)} }
 """
-WORKER_PACKAGE = r"""import {"LilaLola67/moonmcap" @mcap,"LilaLola67/moonmcap/asyncio" @aio}
+WORKER_PACKAGE = r"""import {"DWS-ai-nb/moonmcap" @mcap,"DWS-ai-nb/moonmcap/asyncio" @aio}
 pkgtype(kind:"executable")
 """
 
@@ -177,7 +177,7 @@ def main():
     live=tuple(map(int,version.split('.'))) >= (0,16,6)
     source=source.replace('// LIVE_SMOKE',LIVE if live else '')
     work=ROOT/'_interop/installed'/uuid.uuid4().hex;worker=work/'cmd/worker';worker.mkdir(parents=True)
-    (work/'moon.mod').write_text(f'name = "local/installed-smoke"\nversion = "0.0.1"\nimport {{ "LilaLola67/moonmcap@{version}", "moonbitlang/async@0.20.2", }}\n',encoding='utf-8')
+    (work/'moon.mod').write_text(f'name = "local/installed-smoke"\nversion = "0.0.1"\nimport {{ "DWS-ai-nb/moonmcap@{version}", "moonbitlang/async@0.20.2", }}\n',encoding='utf-8')
     for path,text in [(work/'main.mbt',source),(work/'moon.pkg',PACKAGE),(worker/'main.mbt',WORKER),(worker/'moon.pkg',WORKER_PACKAGE)]:path.write_text(text,encoding='utf-8')
     moon=os.environ.get('MOON','moon')
     identity=subprocess.run([moon,'version','--all'],cwd=work,capture_output=True,text=True,encoding='utf-8',errors='replace',check=True)
@@ -188,7 +188,7 @@ def main():
         (work/f'{name}.log').write_text(result.stdout+result.stderr,encoding='utf-8')
         if result.returncode:raise RuntimeError(f'installed consumer {name} failed; inspect {work/name}.log: '+(result.stdout+result.stderr)[-2500:])
         if name=='run':assert 'INSTALLED_SMOKE_PASSED' in result.stdout,'missing explicit consumer success marker'
-    report={'result':'passed','version':version,'module':'LilaLola67/moonmcap','moonc':compiler[1],'fresh_consumer':True,'source_path_override':False,'own_compiled_worker_entry':True,'features':['unified worker query','paged fields','binary views','ROS1','temporal join','durable recording']}
+    report={'result':'passed','version':version,'module':'DWS-ai-nb/moonmcap','moonc':compiler[1],'fresh_consumer':True,'source_path_override':False,'own_compiled_worker_entry':True,'features':['unified worker query','paged fields','binary views','ROS1','temporal join','durable recording']}
     if incidents:report['features']+=['quality rules','event detection','context clips','trigger recording','clock maps']
     if stream_clips:report['features']+=['stream context clips','artifact batch resume']
     if rewrites:report['features']+=['typed payload encoding and rewrites']

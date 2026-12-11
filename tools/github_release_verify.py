@@ -7,7 +7,7 @@ import re
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULE = "LilaLola67/moonmcap"
+MODULE = "DWS-ai-nb/moonmcap"
 API = "https://api.github.com/repos/" + MODULE
 
 
@@ -28,19 +28,19 @@ def main():
     tag = "v" + args.version
     release = json.loads(fetch(API + "/releases/tags/" + tag))
     assert not release["draft"] and not release["prerelease"] and release["published_at"]
-    assert release["author"]["login"] == "LilaLola67"
+    assert release["author"]["login"] == "DWS-ai-nb"
     ref = json.loads(fetch(API + "/git/ref/tags/" + tag))["object"]
     assert ref["type"] == "tag", "expected an annotated release tag"
     tagged = json.loads(fetch(API + "/git/tags/" + ref["sha"]))
     assert tagged["object"]["type"] == "commit" and tagged["object"]["sha"] == args.commit
     assert args.commit in release["body"], "release notes omit fixed source commit"
     assets = {row["name"]: row for row in release["assets"]}
-    archive_name = "LilaLola67-moonmcap-" + args.version + ".zip"
+    archive_name = "DWS-ai-nb-moonmcap-" + args.version + ".zip"
     wanted = {archive_name, "SHA256SUMS", "quality-evidence.json", "so101-preview.html"}
     assert set(assets) == wanted, "unexpected or missing release assets"
     bodies = {}
     for name, asset in assets.items():
-        assert asset["state"] == "uploaded" and asset["uploader"]["login"] == "LilaLola67"
+        assert asset["state"] == "uploaded" and asset["uploader"]["login"] == "DWS-ai-nb"
         expected_url = "https://github.com/" + MODULE + "/releases/download/" + tag + "/" + name
         assert asset["browser_download_url"] == expected_url
         bodies[name] = fetch(expected_url)

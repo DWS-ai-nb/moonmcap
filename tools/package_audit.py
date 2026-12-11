@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    run = subprocess.run([os.environ.get("MOON", "moon"), "package", "--list"], cwd=ROOT,
+    run = subprocess.run([os.environ.get("MOON", "moon"), "package", "--frozen"], cwd=ROOT,
                          capture_output=True, text=True, encoding="utf-8")
     assert run.returncode == 0, "Moon package validation failed; inspect local package output"
     version = re.search(r'^version\s*=\s*"([^"]+)"', (ROOT / "moon.mod").read_text(encoding="utf-8"), re.M)[1]
-    archive = ROOT / f"_build/publish/LilaLola67-moonmcap-{version}.zip"
+    archive = ROOT / f"_build/publish/DWS-ai-nb-moonmcap-{version}.zip"
     tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8").split("\0"))
     index_blobs = {}
     for row in subprocess.check_output(["git", "ls-files", "--stage", "-z"], cwd=ROOT).decode("utf-8").split("\0"):
@@ -41,6 +41,11 @@ def main():
                 content = package.read(info).decode("utf-8")
                 assert not re.search(r"[A-Za-z0-9_.+-]+@(?:qq|163|126)\.com", content, re.I), "personal contact details in package"
         names = {i.filename for i in entries}
+        manifest = package.read("moon.mod").decode()
+        assert 'name = "DWS-ai-nb/moonmcap"' in manifest
+        assert 'repository = "https://github.com/DWS-ai-nb/moonmcap"' in manifest
+        assert {"clip_pipeline_test.mbt", "stream_transform.mbt", "stream_context.mbt",
+                "attachment_stream.mbt", "pkg.generated.mbti", "cmd/mcap/slice.mbt"} <= names
         assert {"moon.mod", "moon.pkg", "README.md", "LICENSE", "asyncio/moon.pkg", "third_party/README.md"} <= names
     work = ROOT / "_interop/package"
     work.mkdir(parents=True, exist_ok=True)

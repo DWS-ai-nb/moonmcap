@@ -1,6 +1,6 @@
 import {
   "moonbitlang/core/debug",
-  "LilaLola67/moonmcap" @mcap,
+  "DWS-ai-nb/moonmcap" @mcap,
 }
 
 pkgtype(kind: "executable")

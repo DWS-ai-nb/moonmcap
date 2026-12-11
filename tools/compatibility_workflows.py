@@ -42,10 +42,10 @@ def main():
         r'^version\s*=\s*"([^"]+)"', (ROOT / "moon.mod").read_text(), re.M
     )[1]
     (consumer / "moon.mod").write_text(
-        f'name = "local/compatibility"\nversion = "0.0.1"\nimport {{ "LilaLola67/moonmcap@{version}", }}\n'
+        f'name = "local/compatibility"\nversion = "0.0.1"\nimport {{ "DWS-ai-nb/moonmcap@{version}", }}\n'
     )
     (consumer / "moon.pkg").write_text(
-        'import { "LilaLola67/moonmcap" @mcap, "LilaLola67/moonmcap/nodeio", }\npkgtype(kind:"executable")\n'
+        'import { "DWS-ai-nb/moonmcap" @mcap, "DWS-ai-nb/moonmcap/nodeio", }\npkgtype(kind:"executable")\n'
     )
     (consumer / "main.mbt").write_text(
         (ROOT / "tools/compatibility_consumer.mbt.txt").read_text()

@@ -300,10 +300,10 @@ fn run(
     @mcap.default_limits()
   }
   let source = scope.open(values[1])
-  let fingerprint = @nodeio.source_sha256(source)
   let output = if values.length() == 4 { values[3] } else { "" }
   if mode == "clock" {
     ignore(@mcap.scan_source(source, @mcap.source_visitor(), limits~))
+    let fingerprint = @nodeio.source_sha256(source)
     fn anchors(key : String) -> Array[@mcap.ClockAnchor] raise @mcap.McapError {
       array(config, key).map(value => {
         let a = object(value, ["source", "target"])
@@ -348,6 +348,7 @@ fn run(
     return
   }
   let raw = @mcap.open_clip_source(source, limits~)
+  let fingerprint = @nodeio.source_sha256(source)
   if ["batch", "resume-batch"].contains(mode) {
     let windows = array(config, "windows").map(value => {
       let fields = object(value, ["start", "end"])

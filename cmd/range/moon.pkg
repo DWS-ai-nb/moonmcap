@@ -1,8 +1,8 @@
 supported_targets = "js"
 
 import {
-  "LilaLola67/moonmcap" @mcap,
-  "LilaLola67/moonmcap/nodeio",
+  "DWS-ai-nb/moonmcap" @mcap,
+  "DWS-ai-nb/moonmcap/nodeio",
 }
 
 pkgtype(kind: "executable")

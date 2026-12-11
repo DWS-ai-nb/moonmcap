@@ -4,6 +4,8 @@
 可复制的最小 API 示例由 [首次使用](quickstart.md) 链接，且在独立源码导出树中编译执行。
 以下约定补充签名不能表达的前置条件、验证强度和资源责任。
 
+大附件裁剪请使用 [stream_slice 与 open_clip_source](december-clipping.md)。`stream_slice` 的观察回调在整个事务成功前都是暂定结果，`on_attachment` 报告源位置。任何错误都应丢弃已写出的前缀。
+
 | 任务与入口 | 前置条件与成功含义 | 失败和资源责任 | 对应验证 |
 | --- | --- | --- | --- |
 | `read_log` | 有限内存中的完整 Bytes；支持的 MCAP 0 及可用 CRC 全部通过才返回 Log | 非法格式或预算抛 McapError；不接管宿主文件 | [容器互操作](../tools/conformance.py) |

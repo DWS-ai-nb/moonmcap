@@ -251,6 +251,9 @@ jobs:
       - name: Audit package file allowlist
         if: matrix.target == 'js'
         run: python tools/package_audit.py
+      - name: Exercise the actual package from a fresh JS and Wasm consumer
+        if: matrix.target == 'js'
+        run: python tools/verify_clip_install.py
       - name: Upload interoperability report
         if: matrix.target == 'js'
         uses: actions/upload-artifact@v4
@@ -274,6 +277,7 @@ jobs:
             _interop/blocks/report.json
             _interop/transform-stream/report.json
             _interop/large-clip/report.json
+            _interop/clip-install/archive.json
             _interop/dataset/report.json
             _interop/sidecar/report.json
             _interop/disk-index/report.json

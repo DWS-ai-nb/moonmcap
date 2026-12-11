@@ -22,7 +22,7 @@ cursor example: PASS
 
 ## 使用
 
-在已导入 `"LilaLola67/moonmcap" @mcap` 的包内：
+在已导入 `"DWS-ai-nb/moonmcap" @mcap` 的包内：
 
 ```moonbit
 let index = @mcap.build_query_index(log)

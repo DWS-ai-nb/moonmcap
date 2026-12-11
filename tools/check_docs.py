@@ -41,7 +41,7 @@ def main():
             checked += 1
     version = re.search(r'^version\s*=\s*"([^"]+)"', (ROOT / 'moon.mod').read_text(encoding='utf-8'), re.M)[1]
     assert f'library: "moonmcap/{version}"' in (ROOT / 'model.mbt').read_text(encoding='utf-8')
-    assert f'moon add LilaLola67/moonmcap@{version}' in (ROOT / 'README.md').read_text(encoding='utf-8')
+    assert f'moon add DWS-ai-nb/moonmcap@{version}' in (ROOT / 'README.md').read_text(encoding='utf-8')
     output = ROOT / '_interop/docs'
     output.mkdir(parents=True, exist_ok=True)
     (output / 'report.json').write_text(json.dumps({'result': 'passed', 'documents': len(docs), 'local_links': checked, 'version': version, 'network_links_checked': False}, indent=2) + '\n')

@@ -1,8 +1,8 @@
 supported_targets = "js"
 
 import {
-  "LilaLola67/moonmcap/asyncio" @aio,
-  "LilaLola67/moonmcap" @mcap,
+  "DWS-ai-nb/moonmcap/asyncio" @aio,
+  "DWS-ai-nb/moonmcap" @mcap,
 }
 
 pkgtype(kind: "executable")

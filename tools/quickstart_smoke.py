@@ -97,9 +97,9 @@ def main():
     consumer = work / 'consumer'
     consumer.mkdir()
     version = re.search(r'^version\s*=\s*"([^"]+)"', (exported / 'moon.mod').read_text(encoding='utf-8'), re.M)[1]
-    (consumer / 'moon.mod').write_text(f'name = "local/readme-example"\nversion = "0.0.1"\nimport {{ "LilaLola67/moonmcap@{version}", }}\n')
+    (consumer / 'moon.mod').write_text(f'name = "local/readme-example"\nversion = "0.0.1"\nimport {{ "DWS-ai-nb/moonmcap@{version}", }}\n')
     (work / 'moon.work').write_text('members = ["clean source 目录", "consumer"]\n', encoding='utf-8')
-    (consumer / 'moon.pkg').write_text('import { "LilaLola67/moonmcap" @mcap, }\npkgtype(kind:"executable")\n')
+    (consumer / 'moon.pkg').write_text('import { "DWS-ai-nb/moonmcap" @mcap, }\npkgtype(kind:"executable")\n')
     (consumer / 'main.mbt').write_text(example, encoding='utf-8')
     for command in (['moon', 'run', '.', '--target', 'wasm'], ['moon', 'run', '.', '--target', 'js']):
         p = run(command, cwd=consumer)
@@ -107,7 +107,7 @@ def main():
     attachment_doc = (exported / 'docs/attachment-stream.md').read_text(encoding='utf-8')
     attachment_example, = re.findall(r'```moonbit verify:attachment-consumer\n(.*?)\n```', attachment_doc, re.S)
     (consumer / 'moon.pkg').write_text(
-        'import { "LilaLola67/moonmcap" @mcap, "moonbitlang/core/buffer", }\npkgtype(kind:"executable")\n',
+        'import { "DWS-ai-nb/moonmcap" @mcap, "moonbitlang/core/buffer", }\npkgtype(kind:"executable")\n',
         encoding='utf-8',
     )
     (consumer / 'main.mbt').write_text(attachment_example, encoding='utf-8')
