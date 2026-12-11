@@ -35,8 +35,7 @@ fn tf_file(
   }
   let input = scope.open(values[1])
   let limits = { ..@mcap.default_limits(), max_records: 30000000, }
-  ignore(@mcap.scan_source(input, @mcap.source_visitor(), limits~))
-  let source = @mcap.open_reader(input, limits~).query_source()
+  let source = @mcap.open_clip_source(input, limits~)
   let template = source.declaration_log()
   let parser = @mcap.json_filter("true")
   let decoder = @mcap.standard_payload_decoder()

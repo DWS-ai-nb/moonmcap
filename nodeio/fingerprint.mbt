@@ -21,7 +21,7 @@ pub fn source_sha256(source : @mcap.ReadSource) -> String raise @mcap.McapError 
   let mut offset = 0UL
   while offset < source.size() {
     let remaining = source.size() - offset
-    let count = if remaining > 1048576UL { 1048576 } else { remaining.to_int() }
+    let count = if remaining > 65536UL { 65536 } else { remaining.to_int() }
     update_digest(state, source.read_exact(offset, count))
     offset += count.to_uint64()
   }

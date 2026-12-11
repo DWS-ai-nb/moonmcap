@@ -109,6 +109,12 @@ fn run(
       "stream-transform INPUT --temp-dir DIR --output NEW.mcap: bounded sorting, sampling and transformation; query --format ndjson streams one message per line",
     )
     println(
+      "slice INPUT --output NEW.mcap [--temp-dir DIR --spool-bytes N --max-file-bytes N]: stream all attachments and metadata, filter messages only. Temporary files default to the output directory. An explicit --max-file-bytes caps input size.",
+    )
+    println(
+      "slice and stream-transform: --chunk-bytes N bounds uncompressed message chunks, not attachments. Each message requires payload + 31 bytes in a chunk and payload + 43 in --run-bytes. Defaults: slice uses run bytes minus 12 (capped by record limits), stream-transform uses 262144.",
+    )
+    println(
       "recover-blocks INPUT --output NEW.mcap: explicitly extract CRC-verified indexed chunks and print a partial-recovery manifest",
     )
     println(
@@ -465,6 +471,10 @@ fn run(
     }
     return
   }
+  if options.command == "slice" {
+    run_slice(options, scope.open(options.inputs[0]))
+    return
+  }
   if options.command == "stream-transform" {
     let source = scope.open(options.inputs[0])
     let transaction = @nodeio.output_transaction(options.output)
@@ -551,7 +561,6 @@ fn run(
   }
   let result = match options.command {
     "transform" => @core.transform_log(log, options.transform)
-    "slice" => @core.slice_log(log, options.query)
     "merge" => {
       let logs = [log]
       let mut loaded = bytes.length()

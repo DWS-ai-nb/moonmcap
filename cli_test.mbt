@@ -31,6 +31,25 @@ test "command parser rejects invalid options overflow and missing output" {
       ["query", "f", "--start", "2", "--end", "1"],
       ["query", "f", "--limit", "1", "--limit", "2"],
       ["slice", "f"],
+      ["slice", "f", "--output", "x", "--temp-dir", ""],
+      ["slice", "f", "--output", "x", "--max-file-bytes", "-1"],
+      ["slice", "f", "--output", "x", "--chunk-bytes", "30"],
+      ["slice", "f", "--output", "x", "--chunk-bytes", "16777089"],
+      ["slice", "f", "--output", "x", "--chunk-bytes", "2147483648"],
+      [
+        "slice", "f", "--output", "x", "--chunk-bytes", "31", "--chunk-bytes", "32",
+      ],
+      [
+        "stream-transform", "f", "--output", "x", "--temp-dir", "t", "--chunk-bytes",
+        "0",
+      ],
+      ["rewrite", "f", "--output", "x", "--chunk-bytes", "1024"],
+      [
+        "external-merge", "a", "b", "--temp-dir", "t", "--output", "x", "--chunk-bytes",
+        "1024",
+      ],
+      ["query", "f", "--chunk-bytes", "1024"],
+      ["inspect", "f", "--spool-bytes", "1024"],
       ["rewrite", "f", "--output", "x", "--compression", "gzip"],
       ["merge", "a", "--output", "x"],
       ["query", "f", "--chunk-messages", "0"],
@@ -49,6 +68,43 @@ test "command parser rejects invalid options overflow and missing output" {
       _ => fail("invalid command accepted")
     }
   }
+}
+
+///|
+test "slice defaults to range input and retains explicit size and storage limits" {
+  let defaults = @moonmcap.parse_command(["slice", "input", "--output", "out"])
+  assert_eq(defaults.max_file_bytes, -1)
+  assert_eq(defaults.temp_dir, "")
+  assert_eq(defaults.external.output.chunk_bytes, 2 * 1024 * 1024 - 12)
+  let limited = @moonmcap.parse_command([
+    "slice", "input", "--output", "out", "--temp-dir", "scratch", "--spool-bytes",
+    "123456", "--max-file-bytes", "0", "--chunk-messages", "3", "--compression",
+    "lz4",
+  ])
+  assert_eq(limited.max_file_bytes, 0)
+  assert_eq(limited.temp_dir, "scratch")
+  assert_eq(limited.external.spool_bytes, 123456UL)
+  assert_eq(limited.external.output.chunk_messages, 3)
+  assert_true(limited.external.output.compression is @moonmcap.Lz4)
+  let custom = @moonmcap.parse_command([
+    "slice", "input", "--output", "out", "--run-bytes", "4194304",
+  ])
+  assert_eq(custom.external.output.chunk_bytes, 4194304 - 12)
+  let original = @moonmcap.parse_command([
+    "stream-transform", "input", "--output", "out", "--temp-dir", "tmp",
+  ])
+  assert_eq(original.external.output.chunk_bytes, 256 * 1024)
+  for command in ["slice", "stream-transform"] {
+    let explicit = @moonmcap.parse_command([
+      command, "input", "--output", "out", "--temp-dir", "tmp", "--chunk-bytes",
+      "1048576",
+    ])
+    assert_eq(explicit.external.output.chunk_bytes, 1048576)
+  }
+  assert_eq(
+    @moonmcap.parse_command(["inspect", "input"]).max_file_bytes,
+    64 * 1024 * 1024,
+  )
 }
 
 ///|

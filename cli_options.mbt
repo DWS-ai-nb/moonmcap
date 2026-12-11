@@ -102,13 +102,13 @@ pub fn parse_command(args : Array[String]) -> CommandOptions raise McapError {
         if ![
             "--topic", "--start", "--end", "--offset", "--limit", "--output", "--compression",
             "--format", "--max-file-bytes", "--cache-bytes", "--chunk-messages",
-            "--rename", "--sample-period", "--sample-origin", "--align-start", "--attachment-name",
-            "--attachment-media-type", "--attachment-start", "--attachment-end",
-            "--metadata-name", "--metadata-match", "--temp-dir", "--run-bytes", "--merge-bytes",
-            "--fan-in", "--spool-bytes", "--run-limit", "--declaration-bytes", "--index",
-            "--index-bytes", "--where", "--select", "--job", "--value", "--group",
-            "--window", "--origin", "--max-groups", "--group-bytes", "--bucket-bytes",
-            "--aux-bytes", "--max-details", "--detail-bytes",
+            "--chunk-bytes", "--rename", "--sample-period", "--sample-origin", "--align-start",
+            "--attachment-name", "--attachment-media-type", "--attachment-start",
+            "--attachment-end", "--metadata-name", "--metadata-match", "--temp-dir",
+            "--run-bytes", "--merge-bytes", "--fan-in", "--spool-bytes", "--run-limit",
+            "--declaration-bytes", "--index", "--index-bytes", "--where", "--select",
+            "--job", "--value", "--group", "--window", "--origin", "--max-groups",
+            "--group-bytes", "--bucket-bytes", "--aux-bytes", "--max-details", "--detail-bytes",
           ].contains(arg) {
           raise Invalid("unknown option: \{arg}")
         }
@@ -198,12 +198,17 @@ pub fn parse_command(args : Array[String]) -> CommandOptions raise McapError {
     (flags.contains("--full") || values.contains("--cache-bytes")) {
     raise Invalid("--full and --cache-bytes are query options")
   }
-  if !["external-merge", "stream-transform"].contains(command) &&
+  if !["external-merge", "stream-transform", "slice"].contains(command) &&
     [
       "--temp-dir", "--run-bytes", "--merge-bytes", "--fan-in", "--spool-bytes",
       "--run-limit", "--declaration-bytes",
     ].any(fn(key) { values.contains(key) }) {
-    raise Invalid("external storage options require external-merge")
+    raise Invalid(
+      "external storage options require external-merge, stream-transform or slice",
+    )
+  }
+  if command == "slice" && values.get("--temp-dir") == Some("") {
+    raise Invalid("slice --temp-dir requires an existing directory")
   }
   if ["external-merge", "stream-transform"].contains(command) &&
     (
@@ -360,6 +365,31 @@ pub fn parse_command(args : Array[String]) -> CommandOptions raise McapError {
   if chunk_messages == 0 {
     raise Invalid("--chunk-messages must be positive")
   }
+  let run_bytes = decimal_int(values.get("--run-bytes").unwrap_or("2097152"))
+  let limits = default_limits()
+  let maximum_chunk = (limits.max_record_bytes - 128).min(
+    limits.max_decompressed_bytes,
+  )
+  let chunk_bytes = match values.get("--chunk-bytes") {
+    Some(value) => {
+      if !["slice", "stream-transform"].contains(command) {
+        raise Invalid("--chunk-bytes requires slice or stream-transform")
+      }
+      let size = decimal_int(value)
+      if size < 31 || size > maximum_chunk {
+        raise Invalid("--chunk-bytes must be between 31 and \{maximum_chunk}")
+      }
+      size
+    }
+    None =>
+      if command == "slice" {
+        // An external sort row carries 43 bytes of framing. The same Message
+        // in a Chunk uses 31, so the default accommodates every row in a run.
+        (run_bytes - 12).max(31).min(maximum_chunk)
+      } else {
+        stream_options().chunk_bytes
+      }
+  }
   let query : Query = {
     topics,
     start_time,
@@ -441,7 +471,7 @@ pub fn parse_command(args : Array[String]) -> CommandOptions raise McapError {
     temp_dir: values.get("--temp-dir").unwrap_or(""),
     external: {
       ..external_options(),
-      run_bytes: decimal_int(values.get("--run-bytes").unwrap_or("2097152")),
+      run_bytes,
       merge_bytes: decimal_int(
         values.get("--merge-bytes").unwrap_or("16777216"),
       ),
@@ -453,7 +483,7 @@ pub fn parse_command(args : Array[String]) -> CommandOptions raise McapError {
       declaration_bytes: decimal_int(
         values.get("--declaration-bytes").unwrap_or("8388608"),
       ),
-      output: { ..stream_options(), compression, chunk_messages, },
+      output: { ..stream_options(), compression, chunk_messages, chunk_bytes, },
     },
     transform: {
       query,
@@ -475,9 +505,14 @@ pub fn parse_command(args : Array[String]) -> CommandOptions raise McapError {
       metadata_names,
       metadata_entries,
     },
-    max_file_bytes: decimal_int(
-      values.get("--max-file-bytes").unwrap_or("67108864"),
-    ),
+    // A streaming slice never needs the legacy full-file allocation. Keep an
+    // explicit byte cap enforceable, including zero, and reserve -1 for omitted.
+    max_file_bytes: if command == "slice" &&
+      !values.contains("--max-file-bytes") {
+      -1
+    } else {
+      decimal_int(values.get("--max-file-bytes").unwrap_or("67108864"))
+    },
     cache_bytes: decimal_int(values.get("--cache-bytes").unwrap_or("8388608")),
     chunk_messages,
     full: flags.contains("--full"),
