@@ -294,3 +294,36 @@ test "sparse seek refuses stale directories, malformed tokens and partial pages"
   assert_true(seek_reject(() => ignore(timeline.page(q))))
   assert_true(seek_reject(() => ignore(timeline.plan(q))))
 }
+
+///|
+test "seek track owns validated clock anchors across page and cursor boundaries" {
+  let index = seek_test_map(
+    @moonmcap.write_log(seek_test_log([10UL, 20UL, 30UL])),
+  )
+  let clock = @moonmcap.clock_map([
+    { source: 10UL, target: 10UL, },
+    { source: 30UL, target: 30UL, },
+  ])
+  let track = @moonmcap.seek_track("rig", index, clock~)
+  let timeline = @moonmcap.seek_timeline([track])
+  let request = @moonmcap.seek_request()
+  let first = timeline.page(request, page_size=1)
+  assert_eq(first.rows[0].time, 10UL)
+  clock.anchors[0] = { source: 10UL, target: 1UL, }
+  clock.anchors[1] = { source: 30UL, target: 3UL, }
+  let continued = timeline.page(request, page_size=2, after=first.next.unwrap())
+  assert_eq(continued.rows.map(row => row.time), [20UL, 30UL])
+  let changed = @moonmcap.seek_timeline([
+    @moonmcap.seek_track("rig", index, clock~),
+  ])
+  assert_true(
+    (Some(changed.page(request, after=first.next.unwrap())) catch { _ => None })
+    is None,
+  )
+  clock.anchors.clear()
+  assert_true(
+    (Some(@moonmcap.seek_track("rig", index, clock~)) catch { _ => None })
+    is None,
+  )
+  assert_eq(timeline.page(request).rows.map(row => row.time), [10UL, 20UL, 30UL])
+}

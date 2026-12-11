@@ -78,7 +78,9 @@ fn Cursor::text(self : Cursor) -> String raise McapError {
     "string",
   )
   let bytes = self.take(size)
-  @utf8.decode(bytes[:], ignore_bom=true) catch {
+  // A length-prefixed MCAP string is not a stand-alone UTF-8 document.
+  // Leading U+FEFF is part of its value, including in attachment indexes.
+  @utf8.decode(bytes[:], ignore_bom=false) catch {
     _ => raise Invalid("malformed UTF-8 at byte \{self.pos - size}")
   }
 }

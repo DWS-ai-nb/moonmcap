@@ -585,3 +585,70 @@ test "parcel import does not trust deferred bundle bytes once changed" {
   assert_eq(count, 0)
   assert_eq(collection.missing().blocks, 1)
 }
+
+///|
+test "parcel total CRC rejects a valid but misplaced equal-size block before committing coverage" {
+  let sender = parcel_ref(b"ABCDEFGHI").parcel_sender("sample", block_bytes=3)
+  let first = parcel_bundle(sender, 0, 2)
+  let next = parcel_bundle(sender, 1, 2)
+  let frame = 24 + 3 + 4
+  let mixed = Bytes::makei(first.length(), i => {
+    if i >= 24 + frame && i < 24 + 2 * frame {
+      next[i]
+    } else {
+      first[i]
+    }
+  })
+  let collection = sender.manifest().collection("staging")
+  assert_true(
+    parcel_rejects(() => {
+      ignore(collection.import_bundle(@moonmcap.memory_source(mixed)))
+    }),
+  )
+  assert_eq(collection.progress().received_blocks, 0)
+  assert_eq(
+    collection.import_bundle(@moonmcap.memory_source(first)).new_blocks,
+    2,
+  )
+  assert_eq(
+    collection.import_bundle(@moonmcap.memory_source(next)).new_blocks,
+    1,
+  )
+}
+
+///|
+test "opaque source IDs preserve leading FEFF and completed work honors cancellation" {
+  let id = "\u{feff}标定-A"
+  let index = parcel_ref(b"one").start_parcel_index(id)
+  assert_true(index.step().ready)
+  assert_true(parcel_rejects(() => ignore(index.step(cancelled=() => true))))
+  let source = @moonmcap.write_log({
+    ..@moonmcap.empty_log(),
+    attachments: [
+      {
+        name: id,
+        media_type: "application/octet-stream",
+        log_time: 10UL,
+        create_time: 0UL,
+        data: b"one",
+      },
+    ],
+  })
+  let reader = @moonmcap.open_reader(@moonmcap.memory_source(source))
+  let item = reader.attachment_catalog().select().items()[0]
+  assert_eq(item.index.name, id)
+  let sender = item.parcel_sender(id)
+  let manifest = @moonmcap.decode_parcel_manifest(sender.manifest().encode())
+  assert_eq(manifest.source_id, id)
+  assert_eq(manifest.index.name, id)
+  let request = manifest.request_range(0, 1).encode()
+  assert_true(
+    parcel_rejects(() => {
+      ignore(
+        sender.dispatch(request, (_, _) => true, start_ordinal=1, cancelled=() => {
+          true
+        }),
+      )
+    }),
+  )
+}

@@ -95,10 +95,12 @@ pub fn ParcelSender::write_bundle(
     raise Invalid("parcel bundle needs an idle sender and a fresh sink")
   }
   let plan = self.descriptor.read_request(request, max_blocks~, max_bytes~)
-  let header = self.descriptor.envelope(b"MCPBND01")
+  let header = self.descriptor.envelope(b"MCPBND02")
   header.write_uint_le(plan.blocks.reinterpret_as_uint())
   let prefix = parcel_seal(header)
-  let mut total_crc = crc32(prefix)
+  // A complete CRC-framed message has a constant residue. The outer CRC
+  // must cover the ordered header/data bytes without the nested checksums.
+  let mut total_crc = crc32(prefix[:20].to_owned())
   let mut written = 0UL
   // Hold the sender for the entire emission, including host callbacks.
   self.enter(cancelled)
@@ -111,7 +113,7 @@ pub fn ParcelSender::write_bundle(
     for number in run.first..<(run.first + run.count) {
       let packet = self.encode_packet(number, cancelled)
       let tail = packet.length() - 4
-      total_crc = crc32_extend(total_crc, packet)
+      total_crc = crc32_extend(total_crc, packet[:tail].to_owned())
       check_range_cancel(cancelled)
       sink.write(packet[:24].to_owned())
       check_range_cancel(cancelled)
@@ -172,7 +174,7 @@ fn ParcelManifest::bundle_header(
   if max_blocks <= 0 || max_bytes == 0UL {
     raise Invalid("invalid parcel bundle import budgets")
   }
-  let fields = self.open_bound(prefix, b"MCPBND01", 24)
+  let fields = self.open_bound(prefix, b"MCPBND02", 24)
   let count = bounded_length(
     fields.u32().to_uint64(),
     max_blocks.min(self.blocks),
@@ -239,7 +241,7 @@ pub fn ParcelCollection::import_bundle(
   )
   let mut pos = 24UL
   let mut previous = -1
-  let mut crc = crc32(prefix)
+  let mut crc = crc32(prefix[:20].to_owned())
   let mut payload_bytes = 0UL
   let pending : Array[(ParcelBlock, UInt64)] = Array(capacity=count)
   for _ in 0..<count {
@@ -258,10 +260,7 @@ pub fn ParcelCollection::import_bundle(
       raise Invalid("parcel bundle packet CRC mismatch")
     }
     pos += 4UL
-    crc = crc32_extend(
-      crc32_extend(crc32_extend(crc, header), payload),
-      trailer,
-    )
+    crc = crc32_extend(crc32_extend(crc, header), payload)
     payload_bytes += block.length.to_uint64()
     previous = block.number
     pending.push((block, start))

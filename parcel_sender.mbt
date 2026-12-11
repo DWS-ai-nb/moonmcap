@@ -110,6 +110,7 @@ pub fn ParcelIndexing::step(
     raise Invalid("parcel indexer is busy or step budget is invalid")
   }
   if self.completed is Some(_) {
+    check_range_cancel(cancelled)
     return self.progress()
   }
   self.busy = true

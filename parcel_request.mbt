@@ -220,6 +220,7 @@ pub fn ParcelSender::dispatch(
     raise Invalid("invalid parcel response continuation")
   }
   if start_ordinal == page.blocks {
+    check_range_cancel(cancelled)
     return {
       sent_blocks: 0,
       sent_bytes: 0UL,

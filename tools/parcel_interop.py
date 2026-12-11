@@ -93,6 +93,20 @@ def test_exchange(folder, payload, indexed):
     for path, first, count in [(left, 0, 65), (right, 63, 27), (tail, 150, 120)]:
         sent = run("split", src, SOURCE_ID, manifest, first, count, path)
         assert sent["packets"] == count and int(sent["bundle_bytes"]) == path.stat().st_size
+    # A valid same-sized frame from a different range must not replace
+    # the last frame silently. Independently check the unframed CRC.
+    assembled = bytearray(left.read_bytes())
+    assert assembled[:8] == b"MCPBND02"
+    frame = 24 + 65536 + 4
+    outer = zlib.crc32(assembled[:20])
+    for k in range(65):
+        begin = 24 + k * frame
+        outer = zlib.crc32(assembled[begin:begin + frame - 4], outer)
+    assert struct.unpack("<I", assembled[-4:])[0] == outer
+    exchanged = directory / "exchanged"
+    assembled[-frame - 4:-4] = tail.read_bytes()[24:24 + frame]
+    exchanged.write_bytes(assembled)
+    run("status", manifest, exchanged, failure="total CRC")
     parts = [right, tail, left]
     status = run("status", manifest, *parts)
     assert status["received_blocks"] == 210 and status["missing_blocks"] == 63

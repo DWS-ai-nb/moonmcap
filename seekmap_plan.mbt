@@ -17,6 +17,13 @@ pub fn seek_track(
     raise Invalid("invalid sparse seek track name")
   }
   index.check_revision()
+  // Anchor arrays are public and mutable. A bookmark must use precisely
+  // the validated mapping that was used to compute the timeline key.
+  let clock = match clock {
+    Some(mapping) =>
+      Some(clock_map(mapping.anchors, extrapolate=mapping.extrapolate))
+    None => None
+  }
   { name, index, clock, }
 }
 

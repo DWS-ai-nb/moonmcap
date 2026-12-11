@@ -236,7 +236,16 @@ pub fn decode_parcel_manifest(
   max_payload~ : UInt64 = 18446744073709551615UL,
 ) -> ParcelManifest raise McapError {
   let fields = parcel_open(bytes, b"MCPMAN01", PARCEL_MAX_MANIFEST)
-  let source_id = fields.text()
+  // Identifiers are opaque. Preserve a leading U+FEFF rather than treating
+  // it as an encoding marker at the start of a text document.
+  let n = bounded_length(
+    fields.u32().to_uint64(),
+    PARCEL_MAX_ID,
+    "parcel source identity",
+  )
+  let source_id = @utf8.decode(fields.take(n)[:], ignore_bom=false) catch {
+    _ => raise Invalid("invalid UTF-8 parcel source identity")
+  }
   parcel_identity(source_id)
   let source_bytes = fields.u64()
   let descriptor = fields.blob()
