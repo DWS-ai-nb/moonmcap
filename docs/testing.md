@@ -15,7 +15,9 @@ Node.js 22.3+；CI 的参考工具使用 Python 3.12，依赖版本写在工作�
 | 文档可以使用 | `python tools/check_docs.py`、`python tools/quickstart_smoke.py` | 本地链接与锚点、隔离源码树中的真实命令、README API 示例 |
 | 任务中断恢复 | `python tools/recording_session_workflows.py`、`python tools/clip_batch_workflows.py` | 实际终止进程、已提交内容复用、重复恢复；不声称通过断电测试 |
 | 17 MiB 大附件裁剪 | `python tools/large_clip_interop.py` | 三个 CLI 入口、两种布局、正反例和读写窗口 |
-| 本地包可用 | `python tools/verify_clip_install.py` | 从实际 ZIP 建立隔离工作区，在 JS / Wasm 测试 17 MiB 载荷 |
+| 同名附件、非整块尾部和空附件 | python tools/clip_boundaries.py | 含无 CRC 输入、超过 JS 安全整数的时刻及已存在输出的保护 |
+| 事件配置与稳定排序 | python tools/incident_clip_contracts.py 和 python tools/clip_order_interop.py | 100,001 条消息、高密度同时间戳、事件批次与预算冲突 |
+| 本地包可用 | `python tools/verify_clip_install.py` | 用临时离线索引执行 moon add，逐文件比对 ZIP，在 JS / Wasm 验证 17 MiB 载荷 |
 | 发布后验证 | `python tools/verify_clip_install.py --registry` 与 `python tools/install_smoke.py --version 0.18.0` | 新使用者目录从 Mooncakes 安装，无源码路径覆盖，并编译使用方自己的 worker |
 | 公开采集数据 | `python tools/corpus_workflows.py --public` | 固定大小和 SHA-256 的公开文件；网络或指纹失败不能算通过 |
 

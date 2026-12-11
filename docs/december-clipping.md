@@ -23,7 +23,14 @@ python tools/verify_clip_install.py
 
 [互操作脚本](../tools/large_clip_interop.py) 先构建 CLI，生成确定性载荷并计算独立摘要。读回时核对消息话题、序号、内容、发布时间、记录时间、附件名称与类型、元数据和附件索引偏移及长度。针对 Python 读者默认未核对的校验字段，另用 zlib 验算附件和摘要 CRC。原输入也是测试结束前的核对对象。
 
-载荷的 SHA-256 为 `974bc06af36c4743d97e1b0e2efcade8f7ef330ee260ea3d6aea0b963e0775ab`。逐项结果写入 `_interop/large-clip/report.json`。第二个脚本把压缩包解入隔离工作区，在两个目标上各核对 272 个窗口，检查九个公开签名。结果写入 `_interop/clip-install/archive.json`。线上复验需要单独运行 `python tools/verify_clip_install.py --registry`。
+载荷的 SHA-256 为 `974bc06af36c4743d97e1b0e2efcade8f7ef330ee260ea3d6aea0b963e0775ab`。逐项结果写入 `_interop/large-clip/report.json`。安装脚本在空白临时目录中用候选 ZIP 建立离线索引和缓存，执行 moon add，逐文件比对安装内容。在 JS、Wasm 上各核对 272 个窗口并实际调用九个公开接口。结果写入 `_interop/clip-install/archive.json`。线上复验需要单独运行 `python tools/verify_clip_install.py --registry`。
+
+在干净的 Git 检出目录执行 `python tools/verify.py --profile clipping` 可一次完成专项复测。结果见 `_interop/verification/latest.json`。除上述用例外，还包括下列独立检查。
+
+- [附件边界](../tools/clip_boundaries.py) 覆盖 17 MiB 加 37 字节的非周期载荷、同名空附件、可选 CRC、超出 JS 安全整数的时间及已有目标保护。
+- [声明与顺序](../tools/clip_order_interop.py) 核对无摘要输入的声明顺序和同一时间戳下超过 64 MiB 的消息组，分别执行正序与逆序裁剪。
+- [事件参数](../tools/incident_clip_contracts.py) 校验 100,001 条消息、跨块上下文、较大单帧、批次恢复和参数冲突。只写 copy_auxiliary=true 时会自动使用流式路径，显式关闭流式处理则会拒绝该组合。
+- [分发检查](distribution-provenance.md) 直接读取候选 ZIP。安装测试复用同一份经审核的归档，离线安装及公开安装各有独立记录。
 
 ## 使用方式
 
@@ -45,6 +52,10 @@ node _build/js/debug/build/cmd/incident/incident.js clip input.mcap config.json 
 - **常规裁剪**　`stream_slice` 仅按查询条件筛选消息，保留全部附件与元数据。CLI 的 `slice` 保持原 JSON 摘要和独占发布语义。输出通道只保留被选消息使用的声明。
 - **筛选及对齐**　`stream_transform` 在附加筛选条件上使用原始附件头。示例将消息从 20 对齐到 1000，附件记录时间从 12 变为 992，创建时间从 11 变为 991，重新计算校验字段。时间溢出或下溢时拒绝输出。
 - **事件复现**　`open_clip_source` 先校验输入。缺少块索引时，保存声明、时间、频道和消息的物理位置，按时间及原顺序建立查询入口。将其交给 `stream_context_clip`，按需通过 `copy_clip_auxiliary` 携带原始附件。CLI 默认不复制辅助记录，须显式开启。
+
+## 与十一月版本使用同一输入对照
+
+在包含两版提交历史的 Git 检出目录，使用 Python 3.12+ 和能编译旧版依赖的工具链（本地用 moonc 0.10.17+093cb8f9c），运行 `python tools/compare_clip_baseline.py`。脚本分别导出 486a764 和 HEAD，编译后读取同一份无摘要录制。基线的三个命令都应报记录超限并返回 2。当前版本应全部返回 0，核对全部载荷、两种时间、索引偏移和 CRC。完整提交号及输入指纹见 `_interop/clip-baseline/report.json`。浅克隆、源码 ZIP 和缺少旧工具链的环境可单独运行上面的专项测试。
 
 ## 贡献边界
 

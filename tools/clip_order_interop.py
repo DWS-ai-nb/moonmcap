@@ -97,10 +97,11 @@ def main():
                          options + ["--descending"]))
         source = work / "large-tie.mcap"
         fixture(source, True)
+        rows.append(clip(work, source, "large-tie-asc", list(range(COUNT)), True, []))
         rows.append(clip(work, source, "large-tie-desc", list(range(COUNT - 1, -1, -1)),
                          True, ["--descending"]))
     report.write_text(json.dumps({"checks": rows}, indent=2) + "\n", encoding="utf-8")
-    print("Clip order: both pages and all 1,025 tied messages (67,174,400 bytes) passed")
+    print("Clip order: both pages and 1,025 tied messages in both directions passed")
 
 
 if __name__ == "__main__":

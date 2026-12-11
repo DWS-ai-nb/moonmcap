@@ -105,7 +105,31 @@
       "failure": "Wrong version/checksum/CI status or missing result prevents successful release verification",
       "source": "tools/release_verify.py",
       "tests": [
-        "tools/install_smoke.py"
+        "tools/install_smoke.py",
+        "tools/verify_clip_install.py"
+      ]
+    },
+    {
+      "id": "C11",
+      "promise": "Clip and align large auxiliary records while preserving source order and both times",
+      "conditions": "Immutable seekable source, bounded chunks and sort space",
+      "failure": "Bad available CRC or time overflow prevents publication",
+      "source": "stream_transform.mbt",
+      "tests": [
+        "tools/large_clip_interop.py",
+        "tools/clip_order_interop.py",
+        "tools/clip_boundaries.py"
+      ]
+    },
+    {
+      "id": "C12",
+      "promise": "An explicit request to copy auxiliary records cannot silently omit them",
+      "conditions": "A clip output and budgets valid for the selected mode",
+      "failure": "Conflicting options or exhausted budgets reject the operation",
+      "source": "cmd/incident/main.mbt",
+      "tests": [
+        "tools/incident_clip_contracts.py",
+        "incident_clip_contract_test.mbt"
       ]
     }
   ]

@@ -8,10 +8,12 @@
 moon check --target js --deny-warn
 moon check --target wasm --deny-warn
 python tools/package_audit.py
-python tools/verify_clip_install.py
+python third_party/verify_distribution.py
+python tools/verify_clip_install.py --audited
+python tools/install_smoke.py --version 0.18.0 --audited
 ```
 
-第一项脚本核对归档成员与 Git 索引，排除未跟踪的文件、登录信息、私人材料和构建缓存。第二项将实际 ZIP 解入全新临时目录，用两个独立的模块组成临时工作区，使用方仅引用解压包。它核对公开签名，在两个目标上逐块读回 17 MiB 载荷，并写入 `_interop/clip-install/archive.json`。
+第一项脚本核对归档成员与 Git 索引，排除未跟踪的文件、登录信息、私人材料和构建缓存。第二项检查 ZIP 中的[许可、改写源文件和测试夹具](distribution-provenance.md)。第三项再次核对同一 ZIP 的 SHA-256，在独立临时 MOON_HOME 中用它和已校验的 async 依赖构造离线索引及缓存。新项目没有 moon.work，执行 moon add --no-update 后逐文件核对安装结果，编译并调用九个公开接口，在两个目标上逐块读回 17 MiB 载荷。离线结果写入 `_interop/clip-install/archive.json`。第四项另外编译使用方的 JS 宿主和独立 worker，离线报告是 `_interop/installed/archive.json`。
 
 ## Mooncakes 独立安装
 
@@ -22,7 +24,7 @@ python tools/verify_clip_install.py --registry
 python tools/install_smoke.py --version 0.18.0
 ```
 
-第一条命令在无 `moon.work` 的新目录声明精确版本，刷新注册表、解析依赖、核对实际安装的模块名和版本，再运行同一组 JS / Wasm 测试。结果单独写入 `_interop/clip-install/registry.json`。第二条覆盖宿主适配器等既有能力。若依赖缺失、版本偏移、编译失败或数据不一致，验证会失败。命令均不上传包。
+第一条命令从空的临时 MOON_HOME 开始，核对公开版本状态和归档 SHA-256，在无 `moon.work` 的新目录声明精确版本，刷新注册表、解析依赖、核对实际安装的模块名和版本，再运行同一组 JS / Wasm 测试。结果单独写入 `_interop/clip-install/registry.json`。第二条覆盖宿主适配器等既有能力。若依赖缺失、版本偏移、编译失败或数据不一致，验证会失败。命令均不上传包。
 
 ## GitHub Release
 

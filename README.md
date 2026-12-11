@@ -6,6 +6,8 @@ MoonMCAP 用 MoonBit 读取机器人和传感器日志，按主题、纳秒时�
 
 **复现大附件裁剪**　运行 `python tools/large_clip_interop.py`。脚本用独立的 Python MCAP 实现生成带索引和无索引的录制，分别检验 `slice`、`stream-transform` 和 `incident clip`。17 MiB 附件按 64 KiB 窗口传输，原有普通记录大小限制保持不变。依赖、预期摘要及失败样例见 [测试步骤](docs/december-clipping.md#复现步骤)。
 
+在干净的 Git 检出目录运行 `python tools/verify.py --profile clipping`，可复测裁剪、错误处理、[归档来源](docs/distribution-provenance.md)及[离线独立安装](docs/distribution.md)。公开安装须在相应版本发布后单独核对。
+
 从 [首次使用](docs/quickstart.md) 开始，选择入口前阅读 [支持范围](docs/scope.md)。完整索引见 [文档导航](docs/README.md)，异常处理见 [排错说明](docs/troubleshooting.md)。
 
 ## 从源码运行本期功能
@@ -25,7 +27,7 @@ node _build/js/debug/build/cmd/mcap/mcap.js validate-range examples/files/zstd-s
 
 依次得到 **5 条消息**、附件 `calibration.json` 的描述、**15 字节**的提取文件，以及 **100 条消息**的完整范围校验报告。`6926` 是此示例中的附件记录偏移，处理其他文件时从 `attachment-list` 取得。输出路径须为新路径。更多可直接复现的命令见 [大附件操作示例](docs/quickstart.md#本期大附件操作)。
 
-固定工具链使用 `async@0.20.2`。若使用 CI 验证的当前工具链与 `async@0.22.10` 组合，在 `moon update` 前先执行 `moon add --upgrade moonbitlang/async@0.22.10`。两个组合的实际版本和结果见 [源码 CI](https://github.com/DWS-ai-nb/moonmcap/actions/workflows/ci.yml)。
+此版本使用 `moonbitlang/async@0.22.5`。核心裁剪支持 JS 和 Wasm，Node 文件入口需要 JS。常规验证直接使用仓库清单，无需手动改依赖。工具链记录与命令见 [发行核验](docs/distribution.md)。
 
 ## 在其他项目中使用
 

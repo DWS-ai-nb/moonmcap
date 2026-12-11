@@ -38,6 +38,9 @@ def main():
     parser.add_argument("--version", required=True)
     parser.add_argument("--commit", required=True)
     args = parser.parse_args()
+    if not __debug__ or os.environ.get("PYTHONOPTIMIZE"):
+        raise SystemExit("Release checks require Python assertions enabled")
+    (ROOT / "_interop/release/report.json").unlink(missing_ok=True)
     assert re.fullmatch(r"\d+\.\d+\.\d+", args.version)
     assert re.fullmatch(r"[0-9a-f]{40}", args.commit)
     assert git("rev-parse", "HEAD") == args.commit, (
@@ -65,6 +68,16 @@ def main():
     assert hashlib.sha256(archive).hexdigest() == checksum, (
         "registry archive checksum mismatch"
     )
+    downloaded = work / "registry.zip"
+    downloaded.write_bytes(archive)
+    subprocess.run([sys.executable, "third_party/verify_distribution.py", str(downloaded)],
+                   cwd=ROOT, check=True, timeout=180)
+    # Compare inventory as well as blobs. Checking only present members would
+    # miss a registry archive which dropped a source file or an entire package.
+    subprocess.run([sys.executable, "tools/package_audit.py"], cwd=ROOT, check=True, timeout=600)
+    candidate = ROOT / f"_build/publish/DWS-ai-nb-moonmcap-{args.version}.zip"
+    with zipfile.ZipFile(candidate) as local:
+        required_names = {i.filename for i in local.infolist() if not i.is_dir()}
     tree = {}
     for row in git("ls-tree", "-r", "--full-tree", args.commit).splitlines():
         attributes, name = row.split("\t", 1)
@@ -74,6 +87,7 @@ def main():
     with zipfile.ZipFile(io.BytesIO(archive)) as package:
         names = [i.filename for i in package.infolist() if not i.is_dir()]
         assert names and len(names) == len(set(names))
+        assert set(names) == required_names, "public inventory differs from the exact checkout"
         assert {"moon.mod", "moon.pkg", "LICENSE", "README.md"} <= set(names)
         for name in names:
             path = PurePosixPath(name)
@@ -104,8 +118,8 @@ def main():
     required = {
         "core (js)",
         "core (wasm)",
-        "current-toolchain-async-0.22.10 (js)",
-        "current-toolchain-async-0.22.10 (wasm)",
+        "current-toolchain-manifest (js)",
+        "current-toolchain-manifest (wasm)",
         "platform-ubuntu-latest-node-22.3.0",
         "platform-windows-latest-node-22.3.0",
         "platform-windows-latest-node-22",
@@ -130,6 +144,7 @@ def main():
     )
     assert (
         installed["version"] == args.version
+        and installed["registry_install"] and installed["archive_sha256"] == checksum
         and installed["fresh_consumer"]
         and not installed["source_path_override"]
     )
@@ -140,6 +155,7 @@ def main():
     clip = json.loads(
         (ROOT / "_interop/clip-install/registry.json").read_text(encoding="utf-8")
     )
+    assert clip["archive_sha256"] == checksum and not clip["workspace_override"]
     assert clip["registry_install"] and clip["version"] == args.version
     assert clip["targets"] == ["js", "wasm"] and clip["module"] == MODULE
     docs_url = "https://mooncakes.io/docs/" + MODULE
@@ -161,7 +177,7 @@ def main():
         "installed": installed,
         "hosted_latest_docs": {"url": docs_url, "version_present": True},
         "limits": [
-            "SDK and registry download caches may be reused; consumer directory is new.",
+            "Both consumers use empty registry homes. The installed SDK is reused.",
             "Hosted documentation check targets the latest published version.",
             "This verifier is read-only and does not publish packages.",
         ],

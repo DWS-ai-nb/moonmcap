@@ -100,6 +100,15 @@ jobs:
       - name: Check 17 MiB attachment clipping, bounded I/O and CRC rejection
         if: matrix.target == 'js'
         run: python tools/large_clip_interop.py
+      - name: Check declarations and large equal-time message groups
+        if: matrix.target == 'js'
+        run: python tools/clip_order_interop.py
+      - name: Check partial tails, repeated names and existing outputs
+        if: matrix.target == 'js'
+        run: python tools/clip_boundaries.py
+      - name: Check incident budgets, attachment retention and batch resume
+        if: matrix.target == 'js'
+        run: python tools/incident_clip_contracts.py
       - name: Verify cross-file dataset queries
         if: matrix.target == 'js'
         run: python tools/dataset_workflows.py
@@ -251,9 +260,15 @@ jobs:
       - name: Audit package file allowlist
         if: matrix.target == 'js'
         run: python tools/package_audit.py
+      - name: Check the packaged notices, sources and fixtures
+        if: matrix.target == 'js'
+        run: python third_party/verify_distribution.py
       - name: Exercise the actual package from a fresh JS and Wasm consumer
         if: matrix.target == 'js'
-        run: python tools/verify_clip_install.py
+        run: python tools/verify_clip_install.py --audited
+      - name: Compile a separate host and worker from the audited ZIP
+        if: matrix.target == 'js'
+        run: python tools/install_smoke.py --version 0.18.0 --audited
       - name: Upload interoperability report
         if: matrix.target == 'js'
         uses: actions/upload-artifact@v4
@@ -277,7 +292,12 @@ jobs:
             _interop/blocks/report.json
             _interop/transform-stream/report.json
             _interop/large-clip/report.json
+            _interop/clip-order/report.json
+            _interop/clip-boundaries/report.json
+            _interop/incident-clip-contracts/report.json
+            _interop/distribution/report.json
             _interop/clip-install/archive.json
+            _interop/installed/archive.json
             _interop/dataset/report.json
             _interop/sidecar/report.json
             _interop/disk-index/report.json
@@ -335,7 +355,7 @@ jobs:
             _interop/regression/report.json
             _interop/recipes/report.json
   current-toolchain:
-    name: current-toolchain-async-0.22.10 (${{ matrix.target }})
+    name: current-toolchain-manifest (${{ matrix.target }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -354,12 +374,6 @@ jobs:
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - run: moon version --all
-      - name: Select async version for current official toolchain
-        run: |
-          moon add --upgrade moonbitlang/async@0.22.10
-          python -c "from pathlib import Path; assert 'moonbitlang/async@0.22.10' in Path('moon.mod').read_text(encoding='utf-8'), 'async dependency upgrade did not apply'"
-          # Clean source smoke tests export the index, including this selected dependency.
-          git add moon.mod
       - run: moon update
       - run: python tools/runtime_audit.py
       - run: moon check --target ${{ matrix.target }} --deny-warn

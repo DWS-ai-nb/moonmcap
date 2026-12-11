@@ -1,6 +1,6 @@
 # 可复现验收入口
 
-本期大附件贡献的评审入口是 [十一月赛验收入口](acceptance-november.md)，其中列出源码运行步骤、独立同输入对照及已发行上游包的区别。
+本期请先看 [十二月裁剪与独立安装](december-clipping.md)。[十一月记录](acceptance-november.md) 只用于追溯先前贡献。
 
 质量证据按运行环境、确切源码和已发布包分别记录。没有运行的项目不能因为另一项
 通过就算通过。测试不以源码行数或功能数量作为目标，也没有覆盖率百分比准入线。
@@ -19,6 +19,7 @@ CI 为 Windows、Linux 及 macOS 15 ARM64 配置 Node 22.3.0 验证，另有 Win
 
 | 配置 | 命令 | 额外依赖和含义 |
 | --- | --- | --- |
+| 十二月裁剪 | `python tools/verify.py --profile clipping` | 两个编译目标、真实 CLI、边界和故障、归档与离线安装。须在 Git 检出目录运行，不连接发布接口。 |
 | 全套源码 | `python tools/verify.py --profile full` | 另安装 PyArrow 21.0.0、foxglove-sdk 0.30.3、websockets 15.0.1；执行工作流及覆盖率盘点，不含需明确选择的公开下载和 2 GiB 场景 |
 | 公开录制 | `python tools/verify.py --profile public` | 网络、rosbags；核对固定指纹后测试；下载或指纹失败均导致失败 |
 | 已发布版本 | `python tools/verify.py --profile release --version VERSION --commit FULL_SHA` | 工作树须干净且 HEAD 匹配；需要 Mooncakes 与 GitHub API 网络，GitHub API 可使用只读 GITHUB_TOKEN |

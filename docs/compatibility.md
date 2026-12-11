@@ -1,12 +1,12 @@
 # MCAP 0 compatibility
 
-MoonMCAP **0.17.5** targets MCAP major version **0**, identified by the `MCAP0`
+MoonMCAP **0.18.0** targets MCAP major version **0**, identified by the `MCAP0`
 magic bytes. The official Python `mcap==1.3.0` package is the interoperability
 reference; this is a package version, not an MCAP format version.
 
 The project toolchain baseline is `moonc 0.10.17+d971670cd`, meeting the
 `moonc >= 0.10.16` requirement. CI pins that compiler for Wasm/JS and the full
-interoperability workflows, with an additional current-toolchain JS/doc job.
+interoperability workflows, with additional current-toolchain JS and Wasm jobs using the same dependency manifest.
 
 ## Standard container records
 

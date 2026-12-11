@@ -1,7 +1,23 @@
-"""Install a published module into a fresh consumer and exercise public APIs."""
-import argparse,json,os,re,subprocess,uuid
+"""Exercise the installed JS API and consumer-owned worker.
+
+The default installs a public Mooncakes release in an empty private cache.
+--audited tests the local package_audit.py archive offline. Its report is
+separate and cannot serve as evidence that a public release is available.
+"""
+
+import argparse
+import json
+import os
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
+import re
+import subprocess
+import urllib.request
+import uuid
+import zipfile
+
+from verify_clip_install import MODULE, check_installed, prepare_offline, require, sha
+
+ROOT = Path(__file__).resolve().parents[1]
 SOURCE = r"""///|
 fn memory_async(bytes : Bytes) -> @aio.AsyncSource {
   @aio.new_source(bytes.length().to_uint64(), async fn(offset,length) { @async.pause(); bytes[offset.to_int():offset.to_int()+length].to_owned() })
@@ -15,9 +31,9 @@ async fn smoke() -> Unit {
   let bytes = builder.finish(compression=@mcap.Zstd,messages_per_chunk=4)
   let source = @mcap.memory_source(bytes)
   let fields = @buffer.Buffer::Buffer()
-  ignore(@mcap.build_paged_field_index(source,@mcap.new_write_sink(fn(b){fields.write_bytes(b[:])}),["/n"],@nodeio.source_sha256,"moonmcap.std.json-protobuf-cdr.numeric.v1",page_bytes=4096,page_zones=2))
+  ignore(@mcap.build_paged_field_index(source,@mcap.new_write_sink(fn(b){fields.write_bytesview(b[:])}),["/n"],@nodeio.source_sha256,"moonmcap.std.json-protobuf-cdr.numeric.v1",page_bytes=4096,page_zones=2))
   let disk = @buffer.Buffer::Buffer()
-  ignore(@mcap.build_disk_sidecar(source,@nodeio.sort_directory("."),@mcap.new_write_sink(fn(b){disk.write_bytes(b[:])}),@nodeio.source_sha256,page_entries=3))
+  ignore(@mcap.build_disk_sidecar(source,@nodeio.sort_directory("."),@mcap.new_write_sink(fn(b){disk.write_bytesview(b[:])}),@nodeio.source_sha256,page_entries=3))
   let pool = @aio.open_worker_pool("_build/js/debug/build/cmd/worker/worker.js",options={..@aio.worker_options(),min_chunk_bytes:0,min_payload_bytes:0})
   try {
     let plan = @aio.plan_query(memory_async(bytes),index=memory_async(disk.to_bytes()),fields=memory_async(fields.to_bytes()),pool~,filter=@mcap.json_filter("{\"path\":\"/n\",\"op\":\">=\",\"value\":16}"))
@@ -97,7 +113,7 @@ INCIDENT = r"""let incident_source = @mcap.build_query_index(builder.snapshot())
 """
 
 STREAM_CLIP = r"""let clip_bytes = @buffer.Buffer::Buffer()
-  ignore(@mcap.stream_context_clip(incident_source,@mcap.new_write_sink(fn(b){clip_bytes.write_bytes(b[:])}),1UL,5UL))
+  ignore(@mcap.stream_context_clip(incident_source,@mcap.new_write_sink(fn(b){clip_bytes.write_bytesview(b[:])}),1UL,5UL))
   assert_eq(@mcap.read_log(clip_bytes.to_bytes()).messages.length(),5)
   let batch_directory = @nodeio.open_artifact_directory("clip-batch-smoke")
   ignore(@mcap.run_artifact_batch("installed-stream-clips",2,batch_directory.storage(),fn(id,sink){@mcap.stream_context_clip(incident_source,sink,id.to_uint64(),id.to_uint64()+1UL)},stop_after=1))
@@ -157,11 +173,22 @@ LIVE = r"""let growing = @mcap.growing_tail("installed-live",@nodeio.source_sha2
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--version')
-    args=parser.parse_args()
-    version=args.version or re.search(r'^version = "([^"]+)"',(ROOT/'moon.mod').read_text(encoding='utf-8'),re.M)[1]
-    assert re.fullmatch(r'\d+\.\d+\.\d+',version),'expected a published numeric patch version'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version")
+    parser.add_argument("--audited", action="store_true",
+                        help="use the local audited ZIP and cached async dependency offline")
+    args = parser.parse_args()
+    mode = "archive" if args.audited else "registry"
+    base = ROOT / "_interop/installed"
+    output = base / ("archive.json" if args.audited else "report.json")
+    output.unlink(missing_ok=True)
+    manifest = (ROOT / "moon.mod").read_text(encoding="utf-8")
+    version = args.version or re.search(r'^version = "([^"]+)"$', manifest, re.M)[1]
+    require(re.fullmatch(r"\d+\.\d+\.\d+", version), "expected a numeric patch version")
+    coordinate = f"{MODULE}@{version}"
+    async_deps = re.findall(r'^\s*"moonbitlang/async@(\d+\.\d+\.\d+)",', manifest, re.M)
+    require(len(async_deps) == 1, "expected one direct dependency on moonbitlang/async")
+    async_dep = "moonbitlang/async@" + async_deps[0]
     incidents=tuple(map(int,version.split('.'))) >= (0,15,32)
     source=SOURCE.replace('// INCIDENT_SMOKE',INCIDENT if incidents else '')
     stream_clips=tuple(map(int,version.split('.'))) >= (0,16,1)
@@ -176,19 +203,81 @@ def main():
     source=source.replace('// TF_SMOKE',TF if tf else '')
     live=tuple(map(int,version.split('.'))) >= (0,16,6)
     source=source.replace('// LIVE_SMOKE',LIVE if live else '')
-    work=ROOT/'_interop/installed'/uuid.uuid4().hex;worker=work/'cmd/worker';worker.mkdir(parents=True)
-    (work/'moon.mod').write_text(f'name = "local/installed-smoke"\nversion = "0.0.1"\nimport {{ "DWS-ai-nb/moonmcap@{version}", "moonbitlang/async@0.20.2", }}\n',encoding='utf-8')
-    for path,text in [(work/'main.mbt',source),(work/'moon.pkg',PACKAGE),(worker/'main.mbt',WORKER),(worker/'moon.pkg',WORKER_PACKAGE)]:path.write_text(text,encoding='utf-8')
-    moon=os.environ.get('MOON','moon')
-    identity=subprocess.run([moon,'version','--all'],cwd=work,capture_output=True,text=True,encoding='utf-8',errors='replace',check=True)
-    compiler=re.search(r'moonc v([^\s]+)',identity.stdout)
-    assert compiler,'compiler identity missing'
-    for name,arguments in [('update',['update']),('build',['build','--target','js']),('run',['run','.','--target','js'])]:
-        result=subprocess.run([moon,*arguments],cwd=work,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=300)
-        (work/f'{name}.log').write_text(result.stdout+result.stderr,encoding='utf-8')
-        if result.returncode:raise RuntimeError(f'installed consumer {name} failed; inspect {work/name}.log: '+(result.stdout+result.stderr)[-2500:])
-        if name=='run':assert 'INSTALLED_SMOKE_PASSED' in result.stdout,'missing explicit consumer success marker'
-    report={'result':'passed','version':version,'module':'DWS-ai-nb/moonmcap','moonc':compiler[1],'fresh_consumer':True,'source_path_override':False,'own_compiled_worker_entry':True,'features':['unified worker query','paged fields','binary views','ROS1','temporal join','durable recording']}
+    run_dir = base / uuid.uuid4().hex
+    work = run_dir / "consumer"
+    worker = work / "cmd/worker"
+    worker.mkdir(parents=True)
+    home = run_dir / "home"
+    home.mkdir()
+    require(not any((p / "moon.work").exists() for p in [work, *work.parents]),
+            "a moon.work could override the selected release")
+    env = dict(os.environ, MOON_HOME=str(home))
+    (work / "moon.mod").write_text(
+        f'name = "local/installed-smoke"\nversion = "0.0.1"\nimport {{ "{async_dep}", }}\n',
+        encoding="utf-8",
+    )
+    for path, text in [(work / "main.mbt", source), (work / "moon.pkg", PACKAGE),
+                       (worker / "main.mbt", WORKER), (worker / "moon.pkg", WORKER_PACKAGE)]:
+        path.write_text(text, encoding="utf-8")
+
+    def run(name, *arguments):
+        result = subprocess.run(
+            [os.environ.get("MOON", "moon"), *arguments], cwd=work, env=env,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300,
+        )
+        log = run_dir / f"{name}.log"
+        log.write_text(result.stdout + result.stderr, encoding="utf-8")
+        require(result.returncode == 0,
+                f"installed consumer {name} failed, inspect {log}\n" + (result.stdout + result.stderr)[-2500:])
+        return result.stdout
+
+    compiler = re.search(r"moonc v([^\s]+)", run("version", "version", "--all"))
+    require(compiler, "compiler identity missing")
+    if args.audited:
+        audit = json.loads((ROOT / "_interop/package/report.json").read_text(encoding="utf-8"))
+        candidate = ROOT / f"_build/publish/DWS-ai-nb-moonmcap-{version}.zip"
+        expected = sha(candidate)
+        require(audit["version"] == version and audit["all_members_match_index"]
+                and audit["sha256"] == expected, "audit and install ZIP differ")
+        with zipfile.ZipFile(candidate) as package:
+            archived = package.read("moon.mod").decode("utf-8").replace("\r\n", "\n")
+        require(archived == manifest, "candidate moon.mod differs from the audited checkout")
+        prepare_offline(home, candidate, version, archived)
+    else:
+        with urllib.request.urlopen("https://mooncakes.io/api/v0/modules/" + coordinate,
+                                    timeout=60) as response:
+            public = json.load(response)
+        require(public["module"] == MODULE and public["version"] == version
+                and public["build_status"] == "success" and not public["yanked"],
+                "requested public release is unavailable")
+        expected = public["metadata"]["checksum"].lower()
+        require(re.fullmatch(r"[0-9a-f]{64}", expected), "invalid registry checksum")
+        run("update", "update")
+
+    run("add", "add", "--no-update", coordinate)
+    tree = run("tree", "tree")
+    require(re.search(re.escape(coordinate) + r"\s*$", tree, re.M),
+            "resolver did not install the requested registry coordinate")
+    archive = home / "registry/cache" / MODULE / (version + ".zip")
+    require(sha(archive) == expected, "resolved ZIP differs from the requested release")
+    dependency = work / ".mooncakes" / MODULE
+    compared = check_installed(archive, dependency)
+    installed = (dependency / "moon.mod").read_text(encoding="utf-8")
+    require(re.findall(r'^name = "([^"]+)"$', installed, re.M) == [MODULE]
+            and re.findall(r'^version = "([^"]+)"$', installed, re.M) == [version],
+            "installed module name or version differs from the request")
+    run("build", "build", "--target", "js")
+    require("INSTALLED_SMOKE_PASSED" in run("run", "run", ".", "--target", "js"),
+            "missing explicit consumer success marker")
+    report = {
+        "result": "passed", "version": version, "module": MODULE, "mode": mode,
+        "moonc": compiler[1], "registry_install": not args.audited,
+        "archive_sha256": expected, "installed_files_compared": compared,
+        "fresh_consumer": True, "private_moon_home": True, "workspace_override": False,
+        "source_path_override": False, "own_compiled_worker_entry": True,
+        "features": ["unified worker query", "paged fields", "binary views", "ROS1",
+                     "temporal join", "durable recording"],
+    }
     if incidents:report['features']+=['quality rules','event detection','context clips','trigger recording','clock maps']
     if stream_clips:report['features']+=['stream context clips','artifact batch resume']
     if rewrites:report['features']+=['typed payload encoding and rewrites']
@@ -196,9 +285,12 @@ def main():
     if synchronization:report['features']+=['N-topic synchronization']
     if tf:report['features']+=['historical TF and semantic context']
     if live:report['features']+=['growing-file snapshots','incremental quality watermarks']
-    (work/'report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
-    (ROOT/'_interop/installed/report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
-    print(f"Installed {version} consumer passed: {len(report['features'])} public API workflows and consumer-owned worker")
+    evidence = json.dumps(report, indent=2) + "\n"
+    (run_dir / "report.json").write_text(evidence, encoding="utf-8")
+    output.write_text(evidence, encoding="utf-8")
+    print(f"{coordinate} {mode} consumer passed: {len(report['features'])} public API workflows "
+          "and consumer-owned worker")
 
 
-if __name__=='__main__':main()
+if __name__ == "__main__":
+    main()

@@ -25,11 +25,13 @@ def main():
     os.environ["PYTHONUTF8"] = "1"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--profile", choices=["source", "full", "public", "release"], default="source"
+        "--profile", choices=["clipping", "source", "full", "public", "release"], default="source"
     )
     parser.add_argument("--version")
     parser.add_argument("--commit")
     args = parser.parse_args()
+    if not __debug__ or os.environ.get("PYTHONOPTIMIZE"):
+        raise SystemExit("Verification requires Python assertions enabled")
     plan = json.loads(
         (ROOT / "tools/verification-plan.json").read_text(encoding="utf-8")
     )
@@ -163,7 +165,10 @@ def main():
     report["unexecuted_commands"] = commands[len(report["steps"]) :]
     report["seconds"] = round(time.time() - started, 3)
     # Only reports created/updated during this run; never sweep stale successful reports.
-    for path in sorted((ROOT / "_interop").glob("*/report*.json")):
+    reports = set((ROOT / "_interop").glob("*/report*.json"))
+    reports.update((ROOT / "_interop/clip-install").glob("*.json"))
+    reports.update((ROOT / "_interop/installed").glob("archive.json"))
+    for path in sorted(reports):
         if path.parent.name == "verification" or path.stat().st_mtime < started:
             continue
         destination = work / (path.parent.name + "-" + path.name)

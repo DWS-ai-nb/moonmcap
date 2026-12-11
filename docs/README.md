@@ -1,6 +1,6 @@
 # 文档导航
 
-[十二月大附件裁剪与安装核验](december-clipping.md) 覆盖三个裁剪入口、失败用例和本地包验证。
+[十二月大附件裁剪与安装核验](december-clipping.md) 覆盖三个裁剪入口、失败用例和本地包验证。另见[分发来源与许可](distribution-provenance.md)及[离线安装和公开安装](distribution.md)。
 
 质量与使用入口：[入口选择](entry-points.md)、[静态检查](static-checks.md)、[风险覆盖](risk-coverage.md)、[SO-101 完整示例](../examples/so101/README.md)。
 

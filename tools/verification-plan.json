@@ -401,10 +401,6 @@
     ],
     [
       "python",
-      "tools/package_audit.py"
-    ],
-    [
-      "python",
       "tools/columnar_workflows.py"
     ],
     [
@@ -414,6 +410,42 @@
     [
       "python",
       "tools/coverage_audit.py"
+    ],
+    [
+      "python",
+      "tools/large_clip_interop.py"
+    ],
+    [
+      "python",
+      "tools/clip_boundaries.py"
+    ],
+    [
+      "python",
+      "tools/clip_order_interop.py"
+    ],
+    [
+      "python",
+      "tools/incident_clip_contracts.py"
+    ],
+    [
+      "python",
+      "tools/package_audit.py"
+    ],
+    [
+      "python",
+      "third_party/verify_distribution.py"
+    ],
+    [
+      "python",
+      "tools/verify_clip_install.py",
+      "--audited"
+    ],
+    [
+      "python",
+      "tools/install_smoke.py",
+      "--version",
+      "0.18.0",
+      "--audited"
     ]
   ],
   "public": [
@@ -453,6 +485,152 @@
       "{version}",
       "--commit",
       "{commit}"
+    ]
+  ],
+  "clipping": [
+    [
+      "python",
+      "tools/static_audit.py"
+    ],
+    [
+      "python",
+      "tools/api_audit.py"
+    ],
+    [
+      "python",
+      "tools/risk_audit.py"
+    ],
+    [
+      "moon",
+      "check",
+      "--target",
+      "wasm",
+      "--deny-warn"
+    ],
+    [
+      "moon",
+      "build",
+      "--target",
+      "wasm",
+      "--deny-warn"
+    ],
+    [
+      "moon",
+      "test",
+      "--target",
+      "wasm",
+      "--deny-warn"
+    ],
+    [
+      "moon",
+      "check",
+      "--target",
+      "js",
+      "--deny-warn"
+    ],
+    [
+      "moon",
+      "build",
+      "--target",
+      "js",
+      "--deny-warn"
+    ],
+    [
+      "moon",
+      "test",
+      "--target",
+      "js",
+      "--deny-warn"
+    ],
+    [
+      "python",
+      "tools/runtime_audit.py"
+    ],
+    [
+      "python",
+      "tools/check_docs.py"
+    ],
+    [
+      "python",
+      "tools/contract_audit.py"
+    ],
+    [
+      "moon",
+      "run",
+      "cmd/main",
+      "--target",
+      "js"
+    ],
+    [
+      "moon",
+      "run",
+      "cmd/main",
+      "--target",
+      "wasm"
+    ],
+    [
+      "python",
+      "tools/quickstart_smoke.py"
+    ],
+    [
+      "python",
+      "tools/interop.py"
+    ],
+    [
+      "python",
+      "tools/cli_workflows.py"
+    ],
+    [
+      "python",
+      "tools/fs_fault_workflows.py"
+    ],
+    [
+      "python",
+      "tools/transform_stream_workflows.py"
+    ],
+    [
+      "python",
+      "tools/stream_clip_workflows.py"
+    ],
+    [
+      "python",
+      "tools/clip_batch_workflows.py"
+    ],
+    [
+      "python",
+      "tools/large_clip_interop.py"
+    ],
+    [
+      "python",
+      "tools/clip_boundaries.py"
+    ],
+    [
+      "python",
+      "tools/clip_order_interop.py"
+    ],
+    [
+      "python",
+      "tools/incident_clip_contracts.py"
+    ],
+    [
+      "python",
+      "tools/package_audit.py"
+    ],
+    [
+      "python",
+      "third_party/verify_distribution.py"
+    ],
+    [
+      "python",
+      "tools/verify_clip_install.py",
+      "--audited"
+    ],
+    [
+      "python",
+      "tools/install_smoke.py",
+      "--version",
+      "0.18.0",
+      "--audited"
     ]
   ]
 }

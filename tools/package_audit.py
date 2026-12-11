@@ -46,6 +46,11 @@ def main():
         assert 'repository = "https://github.com/DWS-ai-nb/moonmcap"' in manifest
         assert {"clip_pipeline_test.mbt", "stream_transform.mbt", "stream_context.mbt",
                 "attachment_stream.mbt", "pkg.generated.mbti", "cmd/mcap/slice.mbt"} <= names
+        assert {"third_party/Protobuf-LICENSE.txt", "third_party/Apache-2.0.txt",
+                "third_party/zstd-source.json", "third_party/runtime-sources.json",
+                "third_party/verify_distribution.py", "tools/large_clip_interop.py",
+                "tools/clip_boundaries.py", "tools/clip_order_interop.py", "tools/incident_clip_contracts.py",
+                "tools/verify_clip_install.py", "docs/distribution-provenance.md"} <= names
         assert {"moon.mod", "moon.pkg", "README.md", "LICENSE", "asyncio/moon.pkg", "third_party/README.md"} <= names
     work = ROOT / "_interop/package"
     work.mkdir(parents=True, exist_ok=True)
