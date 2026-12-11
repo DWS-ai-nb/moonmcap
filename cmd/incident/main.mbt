@@ -160,6 +160,7 @@ fn emit_clip(
   ordinal : Int32,
   log : @mcap.Log,
   manifest : Json,
+  limits~ : @mcap.Limits = @mcap.default_limits(),
 ) -> Json raise @mcap.McapError {
   let path = prefix + "-" + ordinal.to_string() + ".mcap"
   let log = {
@@ -174,20 +175,67 @@ fn emit_clip(
   }
   @nodeio.write_atomic_new(
     path,
-    @mcap.write_indexed(log, compression=@mcap.Zstd),
+    @mcap.write_indexed(log, compression=@mcap.Zstd, limits~),
   )
   { "output": path, "manifest": manifest }
+}
+
+///|
+/// Never acknowledge a copy request or budget that the chosen writer ignores.
+/// Explicit stream:false still selects the historical memory-only interface.
+fn streaming_mode(
+  mode : String,
+  config : Map[String, Json],
+  output : String,
+) -> Bool raise @mcap.McapError {
+  if !["clip", "events", "batch", "resume-batch"].contains(mode) {
+    return false
+  }
+  let copy = boolean(config, "copy_auxiliary", false)
+  let streaming = ["batch", "resume-batch"].contains(mode) ||
+    boolean(config, "stream", copy)
+  if copy && (!streaming || output == "") {
+    raise @mcap.io_error("copy_auxiliary requires streaming and an output path")
+  }
+  for key in ["clip_bytes", "clip_messages"] {
+    if config.contains(key) && (streaming || output == "") {
+      raise @mcap.io_error(key + " requires a materialized clip output")
+    }
+  }
+  for
+    key in [
+      "context_bytes", "context_messages", "output_payload_bytes", "output_messages",
+      "chunk_bytes",
+    ] {
+    if config.contains(key) && (!streaming || output == "") {
+      raise @mcap.io_error(key + " requires a streaming clip output")
+    }
+  }
+  streaming
 }
 
 ///|
 fn clip_options(
   config : Map[String, Json],
 ) -> @mcap.ClipStreamOptions raise @mcap.McapError {
+  let chunk_bytes = count(
+    config,
+    "chunk_bytes",
+    @mcap.stream_options().chunk_bytes,
+  )
+  if chunk_bytes < 31 ||
+    chunk_bytes > @mcap.default_limits().max_record_bytes - 128 {
+    raise @mcap.io_error("chunk_bytes is outside the stream writer budget")
+  }
+  let output_messages = nanoseconds(config, "output_messages", 10000000UL)
+  if output_messages == 0UL {
+    raise @mcap.io_error("output_messages must be positive")
+  }
   {
     ..@mcap.clip_stream_options(),
     context_bytes: count(config, "context_bytes", 8 * 1024 * 1024),
     context_messages: count(config, "context_messages", 10000),
-    output_messages: nanoseconds(config, "output_messages", 10000000UL),
+    output_messages,
     output_payload_bytes: nanoseconds(
       config, "output_payload_bytes", 107374182400UL,
     ),
@@ -195,7 +243,7 @@ fn clip_options(
       ..@mcap.default_limits(),
       max_records: count(config, "input_records", 30000000),
     },
-    writer: { ..@mcap.stream_options(), compression: @mcap.Zstd, },
+    writer: { ..@mcap.stream_options(), compression: @mcap.Zstd, chunk_bytes, },
   }
 }
 
@@ -269,17 +317,19 @@ fn run(
         "rule", "start", "end", "event_limit", "merge_gap", "topics", "context",
         "clip_bytes", "clip_messages", "decode", "stream", "context_bytes", "context_messages",
         "output_messages", "output_payload_bytes", "copy_auxiliary", "input_records",
+        "chunk_bytes", "index_bytes",
       ]
     "clip" =>
       [
         "start", "end", "topics", "context", "clip_bytes", "clip_messages", "stream",
         "context_bytes", "context_messages", "output_messages", "output_payload_bytes",
-        "copy_auxiliary", "input_records",
+        "copy_auxiliary", "input_records", "chunk_bytes", "index_bytes",
       ]
     "batch" | "resume-batch" =>
       [
         "windows", "topics", "context", "context_bytes", "context_messages", "output_messages",
-        "output_payload_bytes", "copy_auxiliary", "input_records", "stop_after",
+        "output_payload_bytes", "copy_auxiliary", "input_records", "chunk_bytes",
+        "index_bytes", "stop_after",
       ]
     "capture" =>
       [
@@ -292,15 +342,18 @@ fn run(
       ]
   }
   let config = object(configuration, allowed)
-  let streaming = ["batch", "resume-batch"].contains(mode) ||
-    boolean(config, "stream", false)
+  let output = if values.length() == 4 { values[3] } else { "" }
+  let streaming = streaming_mode(mode, config, output)
   let limits = if streaming {
     clip_options(config).limits
   } else {
-    @mcap.default_limits()
+    let defaults = @mcap.default_limits()
+    {
+      ..defaults,
+      max_records: count(config, "input_records", defaults.max_records),
+    }
   }
   let source = scope.open(values[1])
-  let output = if values.length() == 4 { values[3] } else { "" }
   if mode == "clock" {
     ignore(@mcap.scan_source(source, @mcap.source_visitor(), limits~))
     let fingerprint = @nodeio.source_sha256(source)
@@ -347,7 +400,11 @@ fn run(
     )
     return
   }
-  let raw = @mcap.open_clip_source(source, limits~)
+  let raw = @mcap.open_clip_source(
+    source,
+    limits~,
+    index_bytes=count(config, "index_bytes", 32 * 1024 * 1024),
+  )
   let fingerprint = @nodeio.source_sha256(source)
   if ["batch", "resume-batch"].contains(mode) {
     let windows = array(config, "windows").map(value => {
@@ -500,7 +557,7 @@ fn run(
     return
   }
   if mode == "clip" {
-    if boolean(config, "stream", false) {
+    if streaming {
       let manifest = stream_clip(
         raw,
         source,
@@ -524,7 +581,7 @@ fn run(
     )
     @nodeio.write_atomic_new(
       output,
-      @mcap.write_indexed(clip.log, compression=@mcap.Zstd),
+      @mcap.write_indexed(clip.log, compression=@mcap.Zstd, limits~),
     )
     println(
       (
@@ -560,7 +617,7 @@ fn run(
         "events": window.events.map(@mcap.event_span_json),
       }
       if output != "" {
-        if boolean(config, "stream", false) {
+        if streaming {
           outputs.push(
             stream_clip(
               raw,
@@ -584,11 +641,17 @@ fn run(
           byte_limit=count(config, "clip_bytes", 64 * 1024 * 1024),
         )
         outputs.push(
-          emit_clip(output, i, clip.log, {
-            "source_sha256": fingerprint,
-            "event": manifest,
-            "context": clip.report,
-          }),
+          emit_clip(
+            output,
+            i,
+            clip.log,
+            {
+              "source_sha256": fingerprint,
+              "event": manifest,
+              "context": clip.report,
+            },
+            limits~,
+          ),
         )
       } else {
         outputs.push(manifest)

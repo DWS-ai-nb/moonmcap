@@ -106,7 +106,19 @@ pub fn extract_context_clip(
   }
   let context_count = messages.length()
   let stream = (source.open)(
-    { ..all_query(), topics, start_time: start, end_time: end, },
+    // Read one beyond the budget when available, so a larger selection fails
+    // instead of silently returning the interactive query's first 100k rows.
+    {
+      ..all_query(),
+      topics,
+      start_time: start,
+      end_time: end,
+      limit: if message_limit == 2147483647 {
+        message_limit
+      } else {
+        message_limit + 1
+      },
+    },
     pending_bytes,
   )
   defer (stream.stop)()
@@ -139,8 +151,40 @@ pub fn extract_context_clip(
       { name: "moonmcap.context", entries: [("manifest", report.stringify())], },
     ],
   }
-  // slice_log prunes declarations and stably orders all retained messages.
-  { log: slice_log(log, all_query()), report, }
+  // message_limit only counts retained messages. Include the declarations,
+  // manifest and three framing records in the separate validation limit.
+  let records = messages.length() +
+    template.schemas.length() +
+    template.channels.length() +
+    4
+  let ordered = order_clip_messages(log, {
+    ..default_limits(),
+    max_records: records,
+  })
+  let needed : Map[Int32, Bool] = Map([])
+  for message in ordered {
+    needed[message.channel_id] = true
+  }
+  let channels = template.channels.filter(c => needed.contains(c.id))
+  let schema_ids : Map[Int32, Bool] = Map([])
+  for channel in channels {
+    schema_ids[channel.schema_id] = true
+  }
+  let schemas = template.schemas.filter(s => schema_ids.contains(s.id))
+  { log: copy_log({ ..log, channels, schemas, messages: ordered, }), report, }
+}
+
+///|
+/// Retained context has already been bounded by the caller. Order it directly
+/// to avoid applying the default Query pagination limit or default record cap.
+fn order_clip_messages(
+  log : Log,
+  limits : Limits,
+) -> Array[Message] raise McapError {
+  validate_log(log, limits~)
+  let positions = Array::makei(log.messages.length(), i => i)
+  sort_positions(log, positions)
+  positions.map(i => log.messages[i])
 }
 
 ///|

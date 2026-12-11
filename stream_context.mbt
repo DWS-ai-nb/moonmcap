@@ -45,6 +45,7 @@ pub fn stream_context_clip(
     options.output_messages < 1UL {
     raise Invalid("invalid streaming clip bounds or budgets")
   }
+  check_range_cancel(cancelled)
   let declarations = source.declaration_log()
   let names : Map[String, Bool] = Map([])
   let retained : Array[Message] = []
@@ -102,8 +103,9 @@ pub fn stream_context_clip(
       retained.push(messages[i])
     }
   }
-  let ordered = build_query_index({ ..declarations, messages: retained, }).query(
-    all_query(),
+  let ordered = order_clip_messages(
+    { ..declarations, messages: retained, },
+    options.limits,
   )
   let writer = new_stream_writer(
     sink,
@@ -160,6 +162,7 @@ pub fn stream_context_clip(
     raise Invalid("streaming clip cancelled")
   }
   auxiliary(writer)
+  check_range_cancel(cancelled)
   let report : Json = {
     "start": start.to_string(),
     "end": end.to_string(),
