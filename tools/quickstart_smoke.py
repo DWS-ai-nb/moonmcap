@@ -8,7 +8,7 @@ import re
 import shlex
 import subprocess
 import tarfile
-import uuid
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,9 +49,12 @@ def attachment_demo(doc, exported, run):
 
 
 def main():
-    work = ROOT / '_interop/quickstart' / uuid.uuid4().hex
-    work.mkdir(parents=True)
-    exported = work / 'clean source 目录'
+    # Keep the non-ASCII and space test while leaving room for nested compiler paths on Windows.
+    base = ROOT / '_interop/quickstart'
+    base.mkdir(parents=True, exist_ok=True)
+    (base / 'report.json').unlink(missing_ok=True)
+    work = Path(tempfile.mkdtemp(prefix='', dir=base))
+    exported = work / 'src 目录'
     exported.mkdir()
     # Git index is the candidate under review, including newly staged documentation.
     tree = subprocess.check_output(['git', 'write-tree'], cwd=ROOT).decode().strip()
@@ -98,7 +101,7 @@ def main():
     consumer.mkdir()
     version = re.search(r'^version\s*=\s*"([^"]+)"', (exported / 'moon.mod').read_text(encoding='utf-8'), re.M)[1]
     (consumer / 'moon.mod').write_text(f'name = "local/readme-example"\nversion = "0.0.1"\nimport {{ "DWS-ai-nb/moonmcap@{version}", }}\n')
-    (work / 'moon.work').write_text('members = ["clean source 目录", "consumer"]\n', encoding='utf-8')
+    (work / 'moon.work').write_text('members = ["src 目录", "consumer"]\n', encoding='utf-8')
     (consumer / 'moon.pkg').write_text('import { "DWS-ai-nb/moonmcap" @mcap, }\npkgtype(kind:"executable")\n')
     (consumer / 'main.mbt').write_text(example, encoding='utf-8')
     for command in (['moon', 'run', '.', '--target', 'wasm'], ['moon', 'run', '.', '--target', 'js']):

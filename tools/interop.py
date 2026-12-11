@@ -7,7 +7,7 @@ import json
 import re
 import subprocess
 import sys
-import uuid
+import tempfile
 
 sys.stdout.reconfigure(encoding="utf-8")
 sys.stderr.reconfigure(encoding="utf-8")
@@ -81,7 +81,9 @@ test "official Python {"chunked" if chunked else "sequential"} fixture" {{
   }} catch {{ @moonmcap.Invalid(reason) => fail(reason); _ => fail("unexpected assertion failure") }}
 }}
 ''')
-work = ROOT / "_interop/reference-fixtures" / uuid.uuid4().hex
+base = ROOT / "_interop/reference-fixtures"
+base.mkdir(exist_ok=True, parents=True)
+work = Path(tempfile.mkdtemp(prefix="", dir=base))
 consumer = work / "consumer"
 consumer.mkdir(parents=True)
 version = re.search(

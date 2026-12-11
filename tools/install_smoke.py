@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import subprocess
 import urllib.request
-import uuid
+import tempfile
 import zipfile
 
 from verify_clip_install import MODULE, check_installed, prepare_offline, require, sha
@@ -180,6 +180,7 @@ def main():
     args = parser.parse_args()
     mode = "archive" if args.audited else "registry"
     base = ROOT / "_interop/installed"
+    base.mkdir(parents=True, exist_ok=True)
     output = base / ("archive.json" if args.audited else "report.json")
     output.unlink(missing_ok=True)
     manifest = (ROOT / "moon.mod").read_text(encoding="utf-8")
@@ -203,7 +204,7 @@ def main():
     source=source.replace('// TF_SMOKE',TF if tf else '')
     live=tuple(map(int,version.split('.'))) >= (0,16,6)
     source=source.replace('// LIVE_SMOKE',LIVE if live else '')
-    run_dir = base / uuid.uuid4().hex
+    run_dir = Path(tempfile.mkdtemp(prefix='', dir=base))
     work = run_dir / "consumer"
     worker = work / "cmd/worker"
     worker.mkdir(parents=True)

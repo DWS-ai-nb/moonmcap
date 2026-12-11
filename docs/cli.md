@@ -42,7 +42,7 @@ moon run cmd/mcap --target js -- rewrite input.mcap --compression zstd --output 
 
 ## 流式裁剪与附件筛选
 
-从根目录运行以下命令。示例输出为新文件，`.` 是已存在的可写临时目录。第二组命令可独立运行。
+从根目录运行以下命令。示例输出为新文件，`.` 是已存在的可写临时目录。完成构建后，两组命令可以分别运行。
 
 ```sh
 moon build --target js

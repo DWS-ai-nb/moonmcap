@@ -11,6 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("Package checks require Python assertions enabled")
+    work = ROOT / "_interop/package"
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "report.json").unlink(missing_ok=True)
     run = subprocess.run([os.environ.get("MOON", "moon"), "package", "--frozen"], cwd=ROOT,
                          capture_output=True, text=True, encoding="utf-8")
     assert run.returncode == 0, "Moon package validation failed; inspect local package output"
@@ -41,6 +46,9 @@ def main():
                 content = package.read(info).decode("utf-8")
                 assert not re.search(r"[A-Za-z0-9_.+-]+@(?:qq|163|126)\.com", content, re.I), "personal contact details in package"
         names = {i.filename for i in entries}
+        # Detect omitted members as well as unintended files.
+        expected = {p for p in tracked if p and not p.startswith(".") and p != "AGENTS.md"}
+        assert expected == names, ("package inventory mismatch", sorted(expected ^ names))
         manifest = package.read("moon.mod").decode()
         assert 'name = "DWS-ai-nb/moonmcap"' in manifest
         assert 'repository = "https://github.com/DWS-ai-nb/moonmcap"' in manifest
@@ -52,8 +60,6 @@ def main():
                 "tools/clip_boundaries.py", "tools/clip_order_interop.py", "tools/incident_clip_contracts.py",
                 "tools/verify_clip_install.py", "docs/distribution-provenance.md"} <= names
         assert {"moon.mod", "moon.pkg", "README.md", "LICENSE", "asyncio/moon.pkg", "third_party/README.md"} <= names
-    work = ROOT / "_interop/package"
-    work.mkdir(parents=True, exist_ok=True)
     report = {"version": version, "files": len(entries), "bytes": archive.stat().st_size,
               "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(), "tracked_files_only": True,
               "private_material_excluded": True, "all_members_match_index": True, "registry_upload_performed": False}

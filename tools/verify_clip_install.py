@@ -220,6 +220,7 @@ def main():
                     and public["build_status"] == "success" and not public["yanked"],
                     "requested release not available")
             expected = public["metadata"]["checksum"].lower()
+            require(re.fullmatch(r"[0-9a-f]{64}", expected), "invalid registry checksum")
             run(consumer, "update", env=env)
         else:
             if args.audited:
@@ -241,7 +242,8 @@ def main():
             prepare_offline(home, candidate, version, packaged_manifest)
         run(consumer, "add", "--no-update", coordinate, env=env)
         tree = run(consumer, "tree", env=env)
-        require(coordinate in tree, "resolver selected the wrong dependency")
+        require(re.search(re.escape(coordinate) + r"\s*$", tree, re.M),
+                "resolver selected the wrong dependency")
         dependency = consumer / ".mooncakes" / MODULE
         archive = home / "registry/cache" / MODULE / (version + ".zip")
         require(sha(archive) == expected, "resolved ZIP differs from the requested release")
@@ -249,7 +251,8 @@ def main():
         report["installed_files_compared"] = check_installed(archive, dependency)
         report["dependency"] = coordinate
         mod = (dependency / "moon.mod").read_text(encoding="utf-8")
-        require(f'name = "{MODULE}"' in mod and f'version = "{version}"' in mod,
+        require(re.findall(r'^name = "([^"]+)"$', mod, re.M) == [MODULE]
+                and re.findall(r'^version = "([^"]+)"$', mod, re.M) == [version],
                 "unexpected module metadata")
         interface = (dependency / "pkg.generated.mbti").read_text(encoding="utf-8")
         for symbol in API:

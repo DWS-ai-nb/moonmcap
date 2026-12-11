@@ -2,6 +2,7 @@
 
 | 现象 | 核对与处理 |
 | --- | --- |
+| Windows 报深层目录中的 typechecked 文件不存在 | 将源码检出到较短路径，避免旧版编译器的路径长度限制。复测工具保留含空格和中文的目录，并缩短中间路径。 |
 | 编译失败或旧清单错误 | 先运行 `moon version --all`，使用基准 0.10.17+d971670cd 或已验证的新版本；运行 `moon update`，不要从另一份 SDK 混用 core 文件 |
 | Node 文件命令不能运行 | 确认 `node --version` 至少 22.3；命令包含 `--target js`，或先 `moon build --target js` 再运行对应 JS 入口 |
 | `output already exists` / EEXIST | 使用新文件名，先核对现有文件用途；没有隐式强制覆盖开关 |

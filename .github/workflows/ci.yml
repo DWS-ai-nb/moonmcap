@@ -268,7 +268,10 @@ jobs:
         run: python tools/verify_clip_install.py --audited
       - name: Compile a separate host and worker from the audited ZIP
         if: matrix.target == 'js'
-        run: python tools/install_smoke.py --version 0.18.0 --audited
+        run: python tools/install_smoke.py --audited
+      - name: Require both offline installers to reject defective archives and workspace overrides
+        if: matrix.target == 'js'
+        run: python tools/clip_install_contracts.py
       - name: Upload interoperability report
         if: matrix.target == 'js'
         uses: actions/upload-artifact@v4
@@ -298,6 +301,7 @@ jobs:
             _interop/distribution/report.json
             _interop/clip-install/archive.json
             _interop/installed/archive.json
+            _interop/install-contracts/report.json
             _interop/dataset/report.json
             _interop/sidecar/report.json
             _interop/disk-index/report.json

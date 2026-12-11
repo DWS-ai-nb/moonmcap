@@ -443,9 +443,11 @@
     [
       "python",
       "tools/install_smoke.py",
-      "--version",
-      "0.18.0",
       "--audited"
+    ],
+    [
+      "python",
+      "tools/clip_install_contracts.py"
     ]
   ],
   "public": [
@@ -628,9 +630,11 @@
     [
       "python",
       "tools/install_smoke.py",
-      "--version",
-      "0.18.0",
       "--audited"
+    ],
+    [
+      "python",
+      "tools/clip_install_contracts.py"
     ]
   ]
 }
