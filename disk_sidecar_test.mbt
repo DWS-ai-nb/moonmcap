@@ -17,7 +17,7 @@ test "disk index pages preserve physical ties across layouts and bounded cache" 
         @moonmcap.build_disk_sidecar(
           source,
           memory_sort_storage(files, closed),
-          @moonmcap.new_write_sink(fn(bytes) { out.write_bytes(bytes[:]) }),
+          @moonmcap.new_write_sink(fn(bytes) { out.write_bytesview(bytes[:]) }),
           index_test_fingerprint,
           page_entries=5,
           options={ ..@moonmcap.external_options(), run_bytes: 512, fan_in: 3, },
@@ -81,7 +81,7 @@ test "disk index refuses damaged header pages reordered CRC-valid pages and stal
     @moonmcap.build_disk_sidecar(
       source,
       memory_sort_storage(Map([]), [false]),
-      @moonmcap.new_write_sink(fn(b) { out.write_bytes(b[:]) }),
+      @moonmcap.new_write_sink(fn(b) { out.write_bytesview(b[:]) }),
       index_test_fingerprint,
       page_entries=4,
     ),

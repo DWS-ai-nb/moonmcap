@@ -30,7 +30,7 @@ fn buffered_sort_storage(inner : SortStorage, maximum : Int32) -> SortStorage {
             flush()
           }
           active[0] = Some(id)
-          buffer.write_bytes(bytes[:])
+          buffer.write_bytesview(bytes[:])
         }
       })
     },
@@ -271,7 +271,7 @@ pub fn build_disk_sidecar(
           if message.data.length() != 36 {
             raise Invalid("disk index sorted row size mismatch")
           }
-          page.write_bytes(message.data[:])
+          page.write_bytesview(message.data[:])
           rows += 1UL
           if page.length() == page_entries * 36 {
             flush()

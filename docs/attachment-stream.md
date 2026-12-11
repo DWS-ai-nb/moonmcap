@@ -116,7 +116,7 @@ pkgtype(kind:"executable")
 fn main {
   try {
     let output = @buffer.Buffer::Buffer()
-    let sink = @mcap.new_write_sink(bytes => output.write_bytes(bytes[:]))
+    let sink = @mcap.new_write_sink(bytes => output.write_bytesview(bytes[:]))
     let writer = @mcap.new_stream_writer(sink)
     let writing = writer.begin_attachment("calibration.bin", "application/octet-stream", 7UL)
     writing.write(b"exam")

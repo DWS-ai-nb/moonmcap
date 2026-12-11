@@ -66,7 +66,7 @@ pub fn decompress_payload(
             if data.length() > expected - out.length() {
               raise Invalid("Zstd output exceeds declared size")
             }
-            out.write_bytes(data)
+            out.write_bytesview(data)
             continue inflater.decode()
           }
           @zstd.End => {

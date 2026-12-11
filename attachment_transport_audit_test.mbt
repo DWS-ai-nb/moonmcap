@@ -2,7 +2,7 @@
 test "cancellation inside an attachment source stops the stream writer" {
   let out = @buffer.Buffer::Buffer()
   let writer = @moonmcap.new_stream_writer(
-    @moonmcap.new_write_sink(bytes => out.write_bytes(bytes[:])),
+    @moonmcap.new_write_sink(bytes => out.write_bytesview(bytes[:])),
   )
   let mut calls = 0
   let source = @moonmcap.new_read_source(70000UL, (_, length) => {
@@ -53,7 +53,7 @@ test "attachment copy supports CRC absent and empty payload" {
   let written = @buffer.Buffer::Buffer()
   assert_false(
     found[0].copy_to(
-      @moonmcap.new_write_sink(bytes => written.write_bytes(bytes[:])),
+      @moonmcap.new_write_sink(bytes => written.write_bytesview(bytes[:])),
     ),
   )
   assert_eq(written.length(), 0)
@@ -63,7 +63,7 @@ test "attachment copy supports CRC absent and empty payload" {
 test "short-read attachment sources preserve exact payload and CRC" {
   let output = @buffer.Buffer::Buffer()
   let writer = @moonmcap.new_stream_writer(
-    @moonmcap.new_write_sink(bytes => output.write_bytes(bytes[:])),
+    @moonmcap.new_write_sink(bytes => output.write_bytesview(bytes[:])),
   )
   let payload = Bytes::makei(131079, index => (index % 251).to_byte())
   let mut input_reads = 0
@@ -89,7 +89,7 @@ test "short-read attachment sources preserve exact payload and CRC" {
   let extracted = @buffer.Buffer::Buffer()
   assert_true(
     found[0].copy_to(
-      @moonmcap.new_write_sink(bytes => extracted.write_bytes(bytes[:])),
+      @moonmcap.new_write_sink(bytes => extracted.write_bytesview(bytes[:])),
     ),
   )
   assert_eq(extracted.to_bytes(), payload)
@@ -211,7 +211,7 @@ fn audit_copy_cancellation(
   checksum_at = info.offset + info.length - 4UL
   let written = @buffer.Buffer::Buffer()
   let copy = attachments[0].start_copy(
-    @moonmcap.new_write_sink(bytes => written.write_bytes(bytes[:])),
+    @moonmcap.new_write_sink(bytes => written.write_bytesview(bytes[:])),
   )
   sessions.push(copy)
   armed = true

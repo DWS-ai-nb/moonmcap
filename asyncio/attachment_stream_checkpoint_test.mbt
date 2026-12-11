@@ -56,7 +56,7 @@ async test "async copy checkpoints resume with bounded bytes per call" {
   })
   let output = @buffer.Buffer::Buffer()
   let first = refs[0].start_copy(
-    @asyncio.new_sink(part => output.write_bytes(part[:])),
+    @asyncio.new_sink(part => output.write_bytesview(part[:])),
   )
   let progress = first.step(max_bytes=23001UL, max_windows=1)
   assert_eq(progress.copied, 23001UL)
@@ -68,7 +68,7 @@ async test "async copy checkpoints resume with bounded bytes per call" {
   first.cancel()
   let resumed = refs[0].resume_copy(
     async_bytes_source(partial),
-    @asyncio.new_sink(part => output.write_bytes(part[:])),
+    @asyncio.new_sink(part => output.write_bytesview(part[:])),
     checkpoint,
   )
   let mut complete = false
@@ -98,7 +98,7 @@ async test "sync checkpoints continue through the async transfer API" {
   })
   let output = @buffer.Buffer::Buffer()
   let first = sync_items[0].start_copy(
-    @mcap.new_write_sink(part => output.write_bytes(part[:])),
+    @mcap.new_write_sink(part => output.write_bytesview(part[:])),
   )
   ignore(first.step(max_bytes=40000UL))
   let checkpoint = first.checkpoint()
@@ -108,7 +108,7 @@ async test "sync checkpoints continue through the async transfer API" {
   let attachment = reader.find_attachment(sync_items[0].info().offset)
   let resumed = attachment.resume_copy(
     async_bytes_source(partial),
-    @asyncio.new_sink(part => output.write_bytes(part[:])),
+    @asyncio.new_sink(part => output.write_bytesview(part[:])),
     checkpoint,
   )
   assert_true(resumed.step().state is @asyncio.AttachmentCopyComplete)
@@ -127,7 +127,7 @@ async test "async checkpoints continue through the sync transfer API" {
   })
   let output = @buffer.Buffer::Buffer()
   let first = attachments[0].start_copy(
-    @asyncio.new_sink(part => output.write_bytes(part[:])),
+    @asyncio.new_sink(part => output.write_bytesview(part[:])),
   )
   ignore(first.step(max_bytes=31001UL))
   let checkpoint = first.checkpoint()
@@ -141,7 +141,7 @@ async test "async checkpoints continue through the sync transfer API" {
   })
   let resumed = sync_items[0].resume_copy(
     @mcap.memory_source(partial),
-    part => output.write_bytes(part[:]),
+    part => output.write_bytesview(part[:]),
     checkpoint,
   )
   assert_true(resumed.step().complete)
@@ -159,7 +159,7 @@ async test "resume rejects changed prefixes and checkpoints before claiming outp
   })
   let output = @buffer.Buffer::Buffer()
   let copy = attachments[0].start_copy(
-    @asyncio.new_sink(part => output.write_bytes(part[:])),
+    @asyncio.new_sink(part => output.write_bytesview(part[:])),
   )
   ignore(copy.step(max_bytes=15UL))
   let checkpoint = copy.checkpoint()

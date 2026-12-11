@@ -1,7 +1,7 @@
 ///|
 fn bad_chunk_index(bytes : Bytes) -> Bytes raise @moonmcap.McapError {
   let out = @buffer.Buffer::Buffer()
-  out.write_bytes(@moonmcap.magic()[:])
+  out.write_bytesview(@moonmcap.magic()[:])
   let records = @moonmcap.scan_file(bytes)
   for record in records {
     let body = if record.opcode == 0x08 {
@@ -18,9 +18,9 @@ fn bad_chunk_index(bytes : Bytes) -> Bytes raise @moonmcap.McapError {
     } else {
       record.body
     }
-    out.write_bytes(@moonmcap.frame(record.opcode, body)[:])
+    out.write_bytesview(@moonmcap.frame(record.opcode, body)[:])
   }
-  out.write_bytes(@moonmcap.magic()[:])
+  out.write_bytesview(@moonmcap.magic()[:])
   out.to_bytes()
 }
 

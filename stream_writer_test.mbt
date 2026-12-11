@@ -4,7 +4,7 @@ test "stream writer emits complete indexed logs for all compression modes" {
   for compression in [@moonmcap.Uncompressed, @moonmcap.Lz4, @moonmcap.Zstd] {
     let output = @buffer.Buffer::Buffer()
     let sink = @moonmcap.new_write_sink(fn(bytes) {
-      output.write_bytes(bytes[:])
+      output.write_bytesview(bytes[:])
     })
     let writer = @moonmcap.new_stream_writer(sink, options={
       ..@moonmcap.stream_options(),
@@ -51,7 +51,7 @@ test "stream flush thresholds include bytes counts spans and manual flush" {
   for mode in [0, 1, 2, 3] {
     let output = @buffer.Buffer::Buffer()
     let writer = @moonmcap.new_stream_writer(
-      @moonmcap.new_write_sink(fn(b) { output.write_bytes(b[:]) }),
+      @moonmcap.new_write_sink(fn(b) { output.write_bytesview(b[:]) }),
       options={
         ..@moonmcap.stream_options(),
         chunk_messages: if mode == 0 {
@@ -102,7 +102,7 @@ test "stream flush thresholds include bytes counts spans and manual flush" {
 test "stream invalid message is atomic and closed states reject writes" {
   let output = @buffer.Buffer::Buffer()
   let writer = @moonmcap.new_stream_writer(
-    @moonmcap.new_write_sink(fn(b) { output.write_bytes(b[:]) }),
+    @moonmcap.new_write_sink(fn(b) { output.write_bytesview(b[:]) }),
   )
   let before = writer.progress()
   try
@@ -143,7 +143,7 @@ test "sink failure permanently poisons writer and cancellation leaves a prefix" 
       if fail_writes[0] {
         raise @moonmcap.io_error("disk full")
       }
-      output.write_bytes(bytes[:])
+      output.write_bytesview(bytes[:])
     }),
   )
   writer.add_channel({

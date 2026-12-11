@@ -49,7 +49,7 @@ fn artifact_checkpoint(
   pending : ArtifactReceipt?,
 ) -> Bytes raise McapError {
   let b = @buffer.Buffer::Buffer()
-  b.write_bytes(b"ABAT1\r\n\x00"[:])
+  b.write_bytesview(b"ABAT1\r\n\x00"[:])
   checkpoint_text(b, plan)
   b.write_uint_le(total.reinterpret_as_uint())
   b.write_uint_le(completed.length().reinterpret_as_uint())

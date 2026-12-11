@@ -41,7 +41,7 @@ test "artifact checkpoints reject valid-CRC illegal pending state without side e
   body[24] = 2
   let out = @buffer.Buffer::Buffer()
   let invalid = Bytes::from_array(body)
-  out.write_bytes(invalid[:])
+  out.write_bytesview(invalid[:])
   out.write_uint_le(@moonmcap.crc32(invalid))
   memory.checkpoint = Some(out.to_bytes())
   let before = memory.checkpoint

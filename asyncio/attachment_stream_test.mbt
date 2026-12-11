@@ -2,7 +2,7 @@
 fn async_attachment_fixture(payload : Bytes) -> Bytes raise @mcap.McapError {
   let bytes = @buffer.Buffer::Buffer()
   let writer = @mcap.new_stream_writer(
-    @mcap.new_write_sink(part => bytes.write_bytes(part[:])),
+    @mcap.new_write_sink(part => bytes.write_bytesview(part[:])),
     limits={ ..@mcap.default_limits(), max_record_bytes: 1024, },
     options={ ..@mcap.stream_options(), chunk_bytes: 512, },
   )
@@ -72,7 +72,7 @@ async test "async Attachment references handle short reads and downstream backpr
       sink_waiting[0] = true
       largest_write[0] = largest_write[0].max(bytes.length())
       @async.pause()
-      output.write_bytes(bytes[:])
+      output.write_bytesview(bytes[:])
       sink_waiting[0] = false
     }),
   )
@@ -95,7 +95,7 @@ async test "async writer streams payloads within a small output queue" {
   let sink = @asyncio.new_sink(async fn(bytes) {
     sink_waiting[0] = true
     @async.pause()
-    output.write_bytes(bytes[:])
+    output.write_bytesview(bytes[:])
     sink_waiting[0] = false
   })
   let writer = @asyncio.new_writer(
@@ -151,7 +151,7 @@ async test "async copy verifies source CRC before finishing the output record" {
   })
   let output = @buffer.Buffer::Buffer()
   let writer = @asyncio.new_writer(
-    @asyncio.new_sink(part => output.write_bytes(part[:])),
+    @asyncio.new_sink(part => output.write_bytesview(part[:])),
     options={ ..@mcap.stream_options(), chunk_bytes: 512, },
     queue_bytes=2048,
   )

@@ -63,7 +63,7 @@ test "attachment export journal resumes only after checking published outputs" {
     }
     let out = @buffer.Buffer::Buffer()
     @moonmcap.attachment_export_destination(
-      @moonmcap.new_write_sink(bytes => out.write_bytes(bytes[:])),
+      @moonmcap.new_write_sink(bytes => out.write_bytesview(bytes[:])),
       () => stored[key] = out.to_bytes(),
       fn() { () },
     )
@@ -218,7 +218,7 @@ test "new journal reconciles publication after completion snapshot save fails" {
     stages += 1
     let out = @buffer.Buffer::Buffer()
     @moonmcap.attachment_export_destination(
-      @moonmcap.new_write_sink(bytes => out.write_bytes(bytes[:])),
+      @moonmcap.new_write_sink(bytes => out.write_bytesview(bytes[:])),
       () => stored[key] = out.to_bytes(),
       fn() { () },
     )
@@ -438,8 +438,8 @@ test "journal accepts version one snapshots at saved completion boundaries" {
   )
   let current = journal.snapshot()
   let old = @buffer.Buffer::Buffer()
-  old.write_bytes(b"MCAPXJ1\x00"[:])
-  old.write_bytes(current[8:current.length() - 5])
+  old.write_bytesview(b"MCAPXJ1\x00"[:])
+  old.write_bytesview(current[8:current.length() - 5])
   old.write_uint_le(@moonmcap.crc32(old.to_bytes()))
   let mut verified = 0
   let resumed = @moonmcap.resume_attachment_exports(

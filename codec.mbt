@@ -79,7 +79,7 @@ pub fn encode_message(value : Message) -> Bytes raise McapError {
   out.write_uint_le(value.sequence)
   out.write_uint64_le(value.log_time)
   out.write_uint64_le(value.publish_time)
-  out.write_bytes(value.data[:])
+  out.write_bytesview(value.data[:])
   out.to_bytes()
 }
 

@@ -24,7 +24,7 @@ pub fn encode_chunk(
       record.opcode < 0x80 {
       raise Invalid("record type not permitted inside Chunk")
     }
-    payload.write_bytes(frame(record.opcode, record.body)[:])
+    payload.write_bytesview(frame(record.opcode, record.body)[:])
   }
   let bytes = payload.to_bytes()
   let compressed = compress_payload(bytes, compression)
@@ -35,7 +35,7 @@ pub fn encode_chunk(
   out.write_uint_le(if checksums { crc32(bytes) } else { 0U })
   put_text(out, compression.name())
   out.write_uint64_le(compressed.length().to_uint64())
-  out.write_bytes(compressed[:])
+  out.write_bytesview(compressed[:])
   out.to_bytes()
 }
 
@@ -98,13 +98,13 @@ pub fn write_chunked(
     raise Invalid("chunk message count must be positive")
   }
   let out = @buffer.Buffer::Buffer()
-  out.write_bytes(magic()[:])
-  out.write_bytes(frame(0x01, encode_header(log.header))[:])
+  out.write_bytesview(magic()[:])
+  out.write_bytesview(frame(0x01, encode_header(log.header))[:])
   for schema in log.schemas {
-    out.write_bytes(frame(0x03, encode_schema(schema))[:])
+    out.write_bytesview(frame(0x03, encode_schema(schema))[:])
   }
   for channel in log.channels {
-    out.write_bytes(frame(0x04, encode_channel(channel))[:])
+    out.write_bytesview(frame(0x04, encode_channel(channel))[:])
   }
   let mut start = 0
   while start < log.messages.length() {
@@ -132,18 +132,20 @@ pub fn write_chunked(
     if body.length() > limits.max_record_bytes {
       raise Invalid("chunk exceeds record budget; reduce messages_per_chunk")
     }
-    out.write_bytes(frame(0x06, body)[:])
+    out.write_bytesview(frame(0x06, body)[:])
     start = end
   }
   for metadata in log.metadata {
-    out.write_bytes(frame(0x0c, encode_metadata(metadata))[:])
+    out.write_bytesview(frame(0x0c, encode_metadata(metadata))[:])
   }
   for attachment in log.attachments {
-    out.write_bytes(frame(0x09, encode_attachment(attachment, checksums~))[:])
+    out.write_bytesview(
+      frame(0x09, encode_attachment(attachment, checksums~))[:],
+    )
   }
   let checksum = if checksums { crc32(out.to_bytes()) } else { 0U }
-  out.write_bytes(frame(0x0f, checksum.mcap_le_bytes())[:])
-  out.write_bytes(
+  out.write_bytesview(frame(0x0f, checksum.mcap_le_bytes())[:])
+  out.write_bytesview(
     frame(
       0x02,
       encode_footer({
@@ -153,7 +155,7 @@ pub fn write_chunked(
       }),
     )[:],
   )
-  out.write_bytes(magic()[:])
+  out.write_bytesview(magic()[:])
   let bytes = out.to_bytes()
   ignore(scan_file(bytes, limits~))
   bytes

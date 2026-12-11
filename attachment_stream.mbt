@@ -36,7 +36,7 @@ fn AttachmentHeaderCursor::take(
     raise Invalid("Attachment header exceeds its span or allocation budget")
   }
   let data = self.source.read_exact(self.position, size)
-  self.encoded.write_bytes(data[:])
+  self.encoded.write_bytesview(data[:])
   self.position += size.to_uint64()
   data
 }
@@ -271,7 +271,7 @@ pub fn StreamWriter::begin_attachment(
       raise Invalid("Attachment string exceeds allocation budget")
     }
     header.write_uint_le(bytes.length().reinterpret_as_uint())
-    header.write_bytes(bytes[:])
+    header.write_bytesview(bytes[:])
   }
   header.write_uint64_le(data_size)
   let head = header.to_bytes()

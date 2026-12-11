@@ -26,5 +26,5 @@ preferred_target = "js"
 description = "MoonMCAP fork with bounded attachment clipping, validation and unindexed queries"
 
 import {
-  "moonbitlang/async@0.20.2",
+  "moonbitlang/async@0.22.5",
 }

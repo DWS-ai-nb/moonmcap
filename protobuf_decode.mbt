@@ -255,7 +255,7 @@ fn ProtobufDecoder::message(
           if data.length() > self.options.message_bytes - payload.length() {
             raise Invalid("protobuf merged message exceeds byte budget")
           }
-          payload.write_bytes(data[:])
+          payload.write_bytesview(data[:])
         }
         self.message(field.type_name, payload.to_bytes(), budget, depth + 1)
       }

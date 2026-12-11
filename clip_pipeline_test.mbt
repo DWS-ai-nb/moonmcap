@@ -36,7 +36,7 @@ test "stream_slice keeps duplicate names and empty records within a small spool"
       if part.length() > 65536 {
         raise @moonmcap.io_error("oversized write")
       }
-      sink.write_bytes(part[:])
+      sink.write_bytesview(part[:])
     }),
     { ..@moonmcap.all_query(), descending: true, limit: 2, },
     external=clip_test_options(),
@@ -58,7 +58,7 @@ test "stream_slice keeps duplicate names and empty records within a small spool"
 test "stream_slice preserves interleaving when no messages match" {
   let bytes = @buffer.Buffer::Buffer()
   let writer = @moonmcap.new_stream_writer(
-    @moonmcap.new_write_sink(part => bytes.write_bytes(part[:])),
+    @moonmcap.new_write_sink(part => bytes.write_bytesview(part[:])),
   )
   for name in ["first", "last"] {
     writer.add_attachment_from(@moonmcap.memory_source(b""), name, "bin")
@@ -71,7 +71,7 @@ test "stream_slice preserves interleaving when no messages match" {
   let report = @moonmcap.stream_slice(
     @moonmcap.memory_source(bytes.to_bytes()),
     memory_sort_storage(files, [false]),
-    @moonmcap.new_write_sink(b => output.write_bytes(b[:])),
+    @moonmcap.new_write_sink(b => output.write_bytesview(b[:])),
     { ..@moonmcap.all_query(), topics: ["/absent"], },
   )
   let events = []

@@ -175,6 +175,7 @@ fn request(
 }
 
 ///|
+#export_name("attachment_request")
 pub fn attachment_request(size : UInt64, request_bytes : Int32) -> Unit {
   let result = try {
     if request_bytes <= 0 || request_bytes > 65536 {

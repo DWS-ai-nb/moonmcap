@@ -10,7 +10,7 @@ fn append_group(
   }
   let start = out.length()
   for body in bodies {
-    out.write_bytes(frame(opcode, body)[:])
+    out.write_bytesview(frame(opcode, body)[:])
   }
   groups.push({
     opcode,
@@ -35,7 +35,7 @@ pub fn write_indexed(
   )
   let records = scan_file(sequential, limits~)
   let out = @buffer.Buffer::Buffer()
-  out.write_bytes(magic()[:])
+  out.write_bytesview(magic()[:])
   let indexes : Array[ChunkIndex] = []
   let attachments : Array[Bytes] = []
   let metadata : Array[Bytes] = []
@@ -45,7 +45,7 @@ pub fn write_indexed(
     }
     let offset = out.length()
     let framed = frame(record.opcode, record.body)
-    out.write_bytes(framed[:])
+    out.write_bytesview(framed[:])
     if record.opcode == 0x09 {
       let value = decode_attachment(record.body, limits~)
       attachments.push(
@@ -93,7 +93,7 @@ pub fn write_indexed(
     let message_index_offsets = []
     for id in channel_ids {
       message_index_offsets.push((id, out.length().to_uint64()))
-      out.write_bytes(
+      out.write_bytesview(
         frame(
           0x07,
           encode_message_index({ channel_id: id, entries: entries[id], }),
@@ -114,7 +114,7 @@ pub fn write_indexed(
       uncompressed_size,
     })
   }
-  out.write_bytes(frame(0x0f, crc32(out.to_bytes()).mcap_le_bytes())[:])
+  out.write_bytesview(frame(0x0f, crc32(out.to_bytes()).mcap_le_bytes())[:])
   let summary_start = out.length()
   let groups = []
   let schema_bodies = []
@@ -146,7 +146,7 @@ pub fn write_indexed(
   append_group(out, 0x0d, metadata, groups)
   let offset_start = out.length()
   for group in groups {
-    out.write_bytes(frame(0x0e, encode_summary_offset(group))[:])
+    out.write_bytesview(frame(0x0e, encode_summary_offset(group))[:])
   }
   let footer : Footer = {
     summary_start: if groups.is_empty() {
@@ -169,10 +169,10 @@ pub fn write_indexed(
       out.to_bytes()[summary_start:].to_owned() + provisional[0:25].to_owned(),
     )
   }
-  out.write_bytes(
+  out.write_bytesview(
     frame(0x02, encode_footer({ ..footer, summary_crc: crc, }))[:],
   )
-  out.write_bytes(magic()[:])
+  out.write_bytesview(magic()[:])
   let bytes = out.to_bytes()
   ignore(scan_file(bytes, limits~))
   bytes

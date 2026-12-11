@@ -161,7 +161,7 @@ fn PayloadOutput::write(
   if bytes.length() > self.maximum - self.buffer.length() {
     raise Invalid("encoded payload exceeds byte budget")
   }
-  self.buffer.write_bytes(bytes[:])
+  self.buffer.write_bytesview(bytes[:])
 }
 
 ///|

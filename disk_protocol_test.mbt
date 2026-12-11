@@ -29,7 +29,7 @@ test "paged poll protocol audits all pages and matches stable reference without 
       @moonmcap.build_disk_sidecar(
         source,
         memory_sort_storage(Map([]), [false]),
-        @moonmcap.new_write_sink(fn(data) { bytes.write_bytes(data[:]) }),
+        @moonmcap.new_write_sink(fn(data) { bytes.write_bytesview(data[:]) }),
         index_test_fingerprint,
         page_entries=4,
       ),

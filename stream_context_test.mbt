@@ -15,7 +15,7 @@ test "streamed clips equal materialized clips without retaining window payloads"
     let buffer = @buffer.Buffer::Buffer()
     let _ = @moonmcap.stream_context_clip(
       source,
-      @moonmcap.new_write_sink(fn(b) { buffer.write_bytes(b[:]) }),
+      @moonmcap.new_write_sink(fn(b) { buffer.write_bytesview(b[:]) }),
       10UL,
       1009UL,
       context~,

@@ -63,9 +63,9 @@ test "growing tail waits for whole chunks and resumes without replaying delivere
       _ => fail("source truncation accepted")
     }
     let mutated = @buffer.Buffer::Buffer()
-    mutated.write_bytes(bytes[0:9])
+    mutated.write_bytesview(bytes[0:9])
     mutated.write_byte(bytes[9] ^ 0x01)
-    mutated.write_bytes(bytes[10:])
+    mutated.write_bytesview(bytes[10:])
     try tail.poll(@moonmcap.memory_source(mutated.to_bytes())) catch {
       _ => ()
     } noraise {
@@ -102,9 +102,9 @@ test "growing tail failed CRC and byte budgets leave cursor unchanged" {
   let chunk = @moonmcap.scan_file(bytes).filter(fn(r) { r.opcode == 0x06 })[0]
   let offset = chunk.offset + 9 + 24
   let modified = @buffer.Buffer::Buffer()
-  modified.write_bytes(bytes[0:offset])
+  modified.write_bytesview(bytes[0:offset])
   modified.write_byte(bytes[offset] ^ 0x01)
-  modified.write_bytes(bytes[offset + 1:])
+  modified.write_bytesview(bytes[offset + 1:])
   let tail = @moonmcap.growing_tail("test", live_test_digest)
   let snapshot = tail.snapshot()
   try tail.poll(@moonmcap.memory_source(modified.to_bytes())) catch {
@@ -120,9 +120,9 @@ test "growing tail failed CRC and byte budgets leave cursor unchanged" {
   let snapshot = tail.snapshot()
   let modified = @buffer.Buffer::Buffer()
   let offset = end.offset + 9
-  modified.write_bytes(bytes[0:offset])
+  modified.write_bytesview(bytes[0:offset])
   modified.write_byte(bytes[offset] ^ 0x01)
-  modified.write_bytes(bytes[offset + 1:])
+  modified.write_bytesview(bytes[offset + 1:])
   try tail.poll(@moonmcap.memory_source(modified.to_bytes())) catch {
     _ => ()
   } noraise {

@@ -19,7 +19,7 @@ test "independent recovery skips a damaged middle block and retains later blocks
       let data = Bytes::from_array(damaged)
       let output = @buffer.Buffer::Buffer()
       let sink = @moonmcap.new_write_sink(fn(bytes) {
-        output.write_bytes(bytes[:])
+        output.write_bytesview(bytes[:])
       })
       let report = @moonmcap.recover_blocks(@moonmcap.memory_source(data), sink)
       assert_eq(report.recovered.length(), 2)

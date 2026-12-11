@@ -134,13 +134,13 @@ fn put_u16(out : @buffer.Buffer, value : Int32) -> Unit raise McapError {
 fn put_text(out : @buffer.Buffer, value : String) -> Unit {
   let bytes = @utf8.encode(value[:])
   out.write_uint_le(bytes.length().reinterpret_as_uint())
-  out.write_bytes(bytes[:])
+  out.write_bytesview(bytes[:])
 }
 
 ///|
 fn put_blob(out : @buffer.Buffer, value : Bytes) -> Unit {
   out.write_uint_le(value.length().reinterpret_as_uint())
-  out.write_bytes(value[:])
+  out.write_bytesview(value[:])
 }
 
 ///|
@@ -168,7 +168,7 @@ pub fn frame(opcode : Byte, body : Bytes) -> Bytes raise McapError {
   }
   let out = @buffer.Buffer::Buffer()
   put_record_header(out, opcode, body.length())
-  out.write_bytes(body[:])
+  out.write_bytesview(body[:])
   out.to_bytes()
 }
 

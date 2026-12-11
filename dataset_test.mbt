@@ -96,7 +96,7 @@ test "dataset keeps duplicates and provenance reverses deterministic equal-time 
   assert_eq(
     dataset
     .cursor(@moonmcap.all_query())
-    .write_ndjson(@moonmcap.new_write_sink(fn(b) { out.write_bytes(b[:]) })),
+    .write_ndjson(@moonmcap.new_write_sink(fn(b) { out.write_bytesview(b[:]) })),
     2,
   )
 }

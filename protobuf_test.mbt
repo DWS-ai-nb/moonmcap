@@ -27,7 +27,7 @@ test "protobuf decode budgets reject malformed messages and unbounded descriptor
   }
   let many = @buffer.Buffer::Buffer()
   for i = 0; i < 1001; i = i + 1 {
-    many.write_bytes(b"\x20\x01")
+    many.write_bytesview(b"\x20\x01")
   }
   let limited = @moonmcap.protobuf_decoder(descriptor, options={
     ..@moonmcap.protobuf_options(),

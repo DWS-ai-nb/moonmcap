@@ -62,7 +62,7 @@ pub async fn AsyncSource::read_exact(
     if out.length() == 0 && bytes.length() == length {
       return bytes
     }
-    out.write_bytes(bytes[:])
+    out.write_bytesview(bytes[:])
   }
   out.to_bytes()
 }

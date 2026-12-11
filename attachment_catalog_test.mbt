@@ -200,7 +200,7 @@ test "catalogue respects descriptor budgets cancellation and large payload strea
   }
   let output = @buffer.Buffer::Buffer()
   let writer = @moonmcap.new_stream_writer(
-    @moonmcap.new_write_sink(bytes => output.write_bytes(bytes[:])),
+    @moonmcap.new_write_sink(bytes => output.write_bytesview(bytes[:])),
     limits=attachment_test_limits,
     options=attachment_test_options,
   )
@@ -217,8 +217,8 @@ test "catalogue respects descriptor budgets cancellation and large payload strea
 test "catalogue can skip a payload whose length exceeds Int32" {
   let payload_size = 2147483648UL + 19UL
   let prefix = @buffer.Buffer::Buffer()
-  prefix.write_bytes(@moonmcap.magic()[:])
-  prefix.write_bytes(
+  prefix.write_bytesview(@moonmcap.magic()[:])
+  prefix.write_bytesview(
     @moonmcap.frame(
       0x01,
       @moonmcap.encode_header({ profile: "", library: "sparse boundary test", }),
@@ -236,8 +236,8 @@ test "catalogue can skip a payload whose length exceeds Int32" {
   let tail_at = first.length().to_uint64() + payload_size
   let tail = @buffer.Buffer::Buffer()
   tail.write_uint_le(0U)
-  tail.write_bytes(@moonmcap.frame(0x0f, b"\x00\x00\x00\x00")[:])
-  tail.write_bytes(
+  tail.write_bytesview(@moonmcap.frame(0x0f, b"\x00\x00\x00\x00")[:])
+  tail.write_bytesview(
     @moonmcap.frame(
       0x02,
       @moonmcap.encode_footer({
@@ -247,7 +247,7 @@ test "catalogue can skip a payload whose length exceeds Int32" {
       }),
     )[:],
   )
-  tail.write_bytes(@moonmcap.magic()[:])
+  tail.write_bytesview(@moonmcap.magic()[:])
   let last = tail.to_bytes()
   let source = @moonmcap.new_read_source(tail_at + last.length().to_uint64(), (
     offset,

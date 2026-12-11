@@ -6,6 +6,4 @@ import {
   "moonbitlang/core/json",
 }
 
-options(
-  link: { "wasm": { "exports": [ "attachment_request" ] } },
-)
+pkgtype(kind: "foreign_library")

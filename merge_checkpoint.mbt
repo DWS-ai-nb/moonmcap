@@ -45,7 +45,7 @@ fn checkpoint_settings(options : ExternalOptions) -> Bytes {
 fn checkpoint_text(b : @buffer.Buffer, text : String) -> Unit {
   let bytes = @utf8.encode(text[:])
   b.write_uint_le(bytes.length().reinterpret_as_uint())
-  b.write_bytes(bytes[:])
+  b.write_bytesview(bytes[:])
 }
 
 ///|
@@ -54,8 +54,8 @@ fn merge_checkpoint(
   state : MergeState,
 ) -> Bytes raise McapError {
   let b = @buffer.Buffer::Buffer()
-  b.write_bytes(b"MJOB2\r\n\x00"[:])
-  b.write_bytes(checkpoint_settings(session.options)[:])
+  b.write_bytesview(b"MJOB2\r\n\x00"[:])
+  b.write_bytesview(checkpoint_settings(session.options)[:])
   b.write_uint_le(state.inputs.length().reinterpret_as_uint())
   for fingerprint in state.inputs {
     checkpoint_text(b, fingerprint)

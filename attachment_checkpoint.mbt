@@ -222,7 +222,7 @@ pub fn AttachmentCheckpoint::encode(
   self : AttachmentCheckpoint,
 ) -> Bytes raise McapError {
   let out = @buffer.Buffer::Buffer()
-  out.write_bytes(b"MCAPACP1"[:])
+  out.write_bytesview(b"MCAPACP1"[:])
   out.write_uint64_le(self.source_size)
   put_blob(out, encode_attachment_index(self.index))
   out.write_uint_le(self.header_crc)

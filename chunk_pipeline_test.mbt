@@ -18,7 +18,7 @@ test "combined chunk checkpoints resume committed final merge groups" {
       created[id] = created.get_or_default(id, 0) + 1
       let buffer = @buffer.Buffer::Buffer()
       files[id] = buffer
-      @moonmcap.new_write_sink(fn(bytes) { buffer.write_bytes(bytes[:]) })
+      @moonmcap.new_write_sink(fn(bytes) { buffer.write_bytesview(bytes[:]) })
     },
     fn(id) { @moonmcap.memory_source(files[id].to_bytes()) },
     fn(id) { files.remove(id) },
@@ -71,7 +71,7 @@ test "combined chunk checkpoints resume committed final merge groups" {
     @moonmcap.resumable_chunk_pipeline(
       [source, source],
       storage,
-      @moonmcap.new_write_sink(fn(data) { output.write_bytes(data[:]) }),
+      @moonmcap.new_write_sink(fn(data) { output.write_bytesview(data[:]) }),
       index_test_fingerprint,
       fn(bytes) { saved[0] = bytes },
       options~,

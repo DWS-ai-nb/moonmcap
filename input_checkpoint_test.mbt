@@ -54,7 +54,7 @@ test "input checkpoint resumes without reparsing completed source chunks" {
   let report = @moonmcap.resumable_merge(
     sources,
     storage,
-    @moonmcap.new_write_sink(fn(b) { out.write_bytes(b[:]) }),
+    @moonmcap.new_write_sink(fn(b) { out.write_bytesview(b[:]) }),
     checkpoint_test_hash,
     fn(bytes) { saved[0] = bytes },
     checkpoint=saved[0],
@@ -115,7 +115,7 @@ test "version one merge checkpoints remain resumable and upgrade to version two"
     @moonmcap.resumable_merge(
       sources,
       storage,
-      @moonmcap.new_write_sink(fn(b) { out.write_bytes(b[:]) }),
+      @moonmcap.new_write_sink(fn(b) { out.write_bytesview(b[:]) }),
       checkpoint_test_hash,
       fn(bytes) { saved[0] = bytes },
       checkpoint=legacy,

@@ -65,7 +65,7 @@ fn StreamDecoder::feed_inner(
     if self.expected == -1 {
       let missing = 9 - self.pending.length()
       let count = missing.min(bytes.length() - position)
-      self.pending.write_bytes(bytes[position:position + count])
+      self.pending.write_bytesview(bytes[position:position + count])
       position += count
       if self.pending.length() < 9 {
         continue
@@ -89,7 +89,7 @@ fn StreamDecoder::feed_inner(
     }
     let missing = self.expected + 9 - self.pending.length()
     let count = missing.min(bytes.length() - position)
-    self.pending.write_bytes(bytes[position:position + count])
+    self.pending.write_bytesview(bytes[position:position + count])
     position += count
     if self.pending.length() == self.expected + 9 {
       let complete = self.pending.to_bytes()

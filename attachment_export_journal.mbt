@@ -106,7 +106,7 @@ pub fn AttachmentExportJournal::snapshot(
   self : AttachmentExportJournal,
 ) -> Bytes raise McapError {
   let out = @buffer.Buffer::Buffer()
-  out.write_bytes(b"MCAPXJ2\x00"[:])
+  out.write_bytesview(b"MCAPXJ2\x00"[:])
   put_blob(out, self.signature)
   out.write_uint_le(self.receipts.length().reinterpret_as_uint())
   for receipt in self.receipts {

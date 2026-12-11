@@ -58,7 +58,7 @@ test "batch continuation publishes each output once with verified receipts" {
     opened += 1
     let staged = @buffer.Buffer::Buffer()
     @moonmcap.attachment_export_destination(
-      @moonmcap.new_write_sink(bytes => staged.write_bytes(bytes[:])),
+      @moonmcap.new_write_sink(bytes => staged.write_bytesview(bytes[:])),
       () => committed[key] = staged.to_bytes(),
       () => aborted += 1,
     )

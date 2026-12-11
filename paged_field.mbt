@@ -329,8 +329,8 @@ pub fn build_paged_field_index(
     buffer.write_uint64_le(last + page_index.zones[last].span.to_uint64())
     buffer.write_uint_le(bytes.length().reinterpret_as_uint())
     buffer.write_uint_le(blooms.length().reinterpret_as_uint())
-    buffer.write_bytes(bytes[:])
-    buffer.write_bytes(blooms[:])
+    buffer.write_bytesview(bytes[:])
+    buffer.write_bytesview(blooms[:])
     while buffer.length() < page_bytes - 4 {
       buffer.write_byte(0x00)
     }

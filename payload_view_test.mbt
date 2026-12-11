@@ -13,7 +13,7 @@ test "binary views avoid array materialization and enforce window boundaries" {
   assert_eq(
     view.write_binary(
       "/data",
-      @moonmcap.new_write_sink(fn(b) { out.write_bytes(b[:]) }),
+      @moonmcap.new_write_sink(fn(b) { out.write_bytesview(b[:]) }),
       block_bytes=1,
     ),
     4UL,

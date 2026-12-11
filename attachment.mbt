@@ -22,7 +22,7 @@ pub fn encode_attachment(value : Attachment, checksums~ : Bool = true) -> Bytes 
   put_text(out, value.name)
   put_text(out, value.media_type)
   out.write_uint64_le(value.data.length().to_uint64())
-  out.write_bytes(value.data[:])
+  out.write_bytesview(value.data[:])
   out.write_uint_le(if checksums { crc32(out.to_bytes()) } else { 0U })
   out.to_bytes()
 }

@@ -86,26 +86,28 @@ pub fn write_log(
 ) -> Bytes raise McapError {
   validate_log(log, limits~)
   let out = @buffer.Buffer::Buffer()
-  out.write_bytes(magic()[:])
-  out.write_bytes(frame(0x01, encode_header(log.header))[:])
+  out.write_bytesview(magic()[:])
+  out.write_bytesview(frame(0x01, encode_header(log.header))[:])
   for schema in log.schemas {
-    out.write_bytes(frame(0x03, encode_schema(schema))[:])
+    out.write_bytesview(frame(0x03, encode_schema(schema))[:])
   }
   for channel in log.channels {
-    out.write_bytes(frame(0x04, encode_channel(channel))[:])
+    out.write_bytesview(frame(0x04, encode_channel(channel))[:])
   }
   for message in log.messages {
-    out.write_bytes(frame(0x05, encode_message(message))[:])
+    out.write_bytesview(frame(0x05, encode_message(message))[:])
   }
   for metadata in log.metadata {
-    out.write_bytes(frame(0x0c, encode_metadata(metadata))[:])
+    out.write_bytesview(frame(0x0c, encode_metadata(metadata))[:])
   }
   for attachment in log.attachments {
-    out.write_bytes(frame(0x09, encode_attachment(attachment, checksums~))[:])
+    out.write_bytesview(
+      frame(0x09, encode_attachment(attachment, checksums~))[:],
+    )
   }
   let checksum = if checksums { crc32(out.to_bytes()) } else { 0U }
-  out.write_bytes(frame(0x0f, checksum.mcap_le_bytes())[:])
-  out.write_bytes(
+  out.write_bytesview(frame(0x0f, checksum.mcap_le_bytes())[:])
+  out.write_bytesview(
     frame(
       0x02,
       encode_footer({
@@ -115,6 +117,6 @@ pub fn write_log(
       }),
     )[:],
   )
-  out.write_bytes(magic()[:])
+  out.write_bytesview(magic()[:])
   out.to_bytes()
 }

@@ -72,7 +72,7 @@ pub fn expand_worker_chunk(
   out.write_uint_le(checksum)
   out.write_uint_le(0U)
   out.write_uint64_le(size)
-  out.write_bytes(payload[:])
+  out.write_bytesview(payload[:])
   out.to_bytes()
 }
 

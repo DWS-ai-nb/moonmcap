@@ -44,7 +44,7 @@ test "external aggregates exactly match memory groups across repeated spills and
     dataset.cursor(@moonmcap.all_query()),
     dataset.channels(),
     memory_sort_storage(files, closed),
-    @moonmcap.new_write_sink(fn(bytes) { out.write_bytes(bytes[:]) }),
+    @moonmcap.new_write_sink(fn(bytes) { out.write_bytesview(bytes[:]) }),
     aggregate={ ..options, max_groups: 2, group_bytes: 4096, },
     external={
       ..@moonmcap.external_options(),

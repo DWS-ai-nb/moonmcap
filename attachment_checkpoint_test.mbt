@@ -3,7 +3,7 @@ fn checkpoint_fixture() -> (Bytes, @moonmcap.AttachmentRef) raise @moonmcap.Mcap
   let payload = Bytes::makei(180001, i => (i % 251).to_byte())
   let file = @buffer.Buffer()
   let writer = @moonmcap.new_stream_writer(
-    @moonmcap.new_write_sink(b => file.write_bytes(b[:])),
+    @moonmcap.new_write_sink(b => file.write_bytesview(b[:])),
   )
   writer.add_attachment_from(
     @moonmcap.memory_source(payload),
@@ -25,7 +25,7 @@ test "checkpoint resume revalidates exact destination prefix" {
   let (payload, attachment) = checkpoint_fixture()
   let output = @buffer.Buffer()
   let copy = attachment.start_copy(
-    @moonmcap.new_write_sink(b => output.write_bytes(b[:])),
+    @moonmcap.new_write_sink(b => output.write_bytesview(b[:])),
   )
   let first = copy.step(max_bytes=80000UL)
   assert_eq(first.copied, 80000UL)
@@ -34,7 +34,7 @@ test "checkpoint resume revalidates exact destination prefix" {
   copy.cancel()
   let resumed = attachment.resume_copy(
     @moonmcap.memory_source(output.to_bytes()),
-    b => output.write_bytes(b[:]),
+    b => output.write_bytesview(b[:]),
     checkpoint,
   )
   while !resumed.step(max_windows=1).complete {
@@ -52,7 +52,7 @@ test "checkpoint rejects different binary and corrupted checkpoint" {
   let (_, attachment) = checkpoint_fixture()
   let output = @buffer.Buffer()
   let copy = attachment.start_copy(
-    @moonmcap.new_write_sink(b => output.write_bytes(b[:])),
+    @moonmcap.new_write_sink(b => output.write_bytesview(b[:])),
   )
   ignore(copy.step(max_bytes=123UL))
   let saved = copy.checkpoint()

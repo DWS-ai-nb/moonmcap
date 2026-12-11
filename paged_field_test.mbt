@@ -17,7 +17,7 @@ test "paged field CRC layout identity and Bloom summaries are conservative" {
   ignore(
     @moonmcap.build_paged_field_index(
       source,
-      @moonmcap.new_write_sink(fn(b) { out.write_bytes(b[:]) }),
+      @moonmcap.new_write_sink(fn(b) { out.write_bytesview(b[:]) }),
       ["/n", "/s"],
       fn(_) { digest },
       "v1",

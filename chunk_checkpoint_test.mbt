@@ -14,7 +14,7 @@ test "chunk checkpoints reuse committed parts and match stable merge reference" 
     }
     let buffer = @buffer.Buffer::Buffer()
     parts[id] = buffer
-    @moonmcap.new_write_sink(fn(bytes) { buffer.write_bytes(bytes[:]) })
+    @moonmcap.new_write_sink(fn(bytes) { buffer.write_bytesview(bytes[:]) })
   }
   let storage = @moonmcap.sort_storage(
     create,
@@ -58,7 +58,7 @@ test "chunk checkpoints reuse committed parts and match stable merge reference" 
     [source, source],
     storage,
     memory_sort_storage(Map([]), [false]),
-    @moonmcap.new_write_sink(fn(b) { out.write_bytes(b[:]) }),
+    @moonmcap.new_write_sink(fn(b) { out.write_bytesview(b[:]) }),
     index_test_fingerprint,
     fn(data) { saved[0] = data },
     checkpoint=saved[0],
@@ -97,7 +97,7 @@ test "chunk merge rejects missing CRC indexes and final data CRC before publicat
         [@moonmcap.memory_source(Bytes::from_array(bad))],
         memory_sort_storage(Map([]), [false]),
         memory_sort_storage(Map([]), closed),
-        @moonmcap.new_write_sink(fn(b) { out.write_bytes(b[:]) }),
+        @moonmcap.new_write_sink(fn(b) { out.write_bytesview(b[:]) }),
         index_test_fingerprint,
         fn(_) { () },
       )

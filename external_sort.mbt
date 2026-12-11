@@ -136,7 +136,7 @@ fn SortSession::create(
     }
   })
   let header = @buffer.Buffer::Buffer()
-  header.write_bytes(b"MSRT0\r\n\x00"[:])
+  header.write_bytesview(b"MSRT0\r\n\x00"[:])
   header.write_uint64_le(count)
   sink.write(header.to_bytes())
   (id, sink)

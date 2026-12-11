@@ -17,4 +17,4 @@ AsyncWriter 的同步编码器只向有预算的队列产生记录，drain 等�
 
 RotatingWriter 接收仅含声明的 Log 模板与异步 sink 工厂。按 segment_messages（硬消息数量）、segment_span（日志时间跨度）或 segment_bytes_target（已写字节目标）轮换。字节目标在消息之间检查，可能超过目标一个待刷新块及最终摘要，不是严格文件大小上限。每个完成段含全部声明、独立索引、Statistics 与 Footer。空录制不创建段；段数受 segment_limit 约束。segments 仅列出已完整完成的段，未完成当前段不混入成功清单。
 
-异步宿主目前支持 JS/Node；核心同步编解码与磁盘游标仍支持 Wasm。依赖固定为 Apache-2.0 的 moonbitlang/async 0.20.2，使用其官方 [Promise 互操作接口](https://docs.moonbitlang.com/en/latest/language/async-experimental.html)。测试除内容对照外，还检查事件循环在实际文件录制期间继续推进；这些预算均不是总进程 RSS 上限。
+异步宿主目前支持 JS/Node；核心同步编解码与磁盘游标仍支持 Wasm。依赖固定为 Apache-2.0 的 moonbitlang/async 0.22.5，使用其官方 [Promise 互操作接口](https://docs.moonbitlang.com/en/latest/language/async-experimental.html)。测试除内容对照外，还检查事件循环在实际文件录制期间继续推进；这些预算均不是总进程 RSS 上限。

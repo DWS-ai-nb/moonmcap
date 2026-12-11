@@ -22,7 +22,7 @@ fn recording_fixture() -> RecordingFixture {
       }
       let out = @buffer.Buffer::Buffer()
       files[id] = out
-      @moonmcap.new_write_sink(fn(bytes) { out.write_bytes(bytes[:]) })
+      @moonmcap.new_write_sink(fn(bytes) { out.write_bytesview(bytes[:]) })
     },
     id => {
       guard files.get(id) is Some(out) else {
@@ -174,7 +174,7 @@ test "sealed orphan adoption repairs the manifest commit window without duplicat
   let bytes = fixture.files[0].to_bytes().to_array()
   bytes[bytes.length() - 1] = 0x00
   let broken = @buffer.Buffer::Buffer()
-  broken.write_bytes(Bytes::from_array(bytes)[:])
+  broken.write_bytesview(Bytes::from_array(bytes)[:])
   fixture.files[0] = broken
   try
     @moonmcap.open_recording_session(

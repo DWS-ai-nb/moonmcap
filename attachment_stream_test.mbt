@@ -27,7 +27,7 @@ fn attachment_test_recording(
 ) -> Bytes raise @moonmcap.McapError {
   let bytes = @buffer.Buffer::Buffer()
   let writer = @moonmcap.new_stream_writer(
-    @moonmcap.new_write_sink(part => bytes.write_bytes(part[:])),
+    @moonmcap.new_write_sink(part => bytes.write_bytesview(part[:])),
     options=attachment_test_options,
     limits=attachment_test_limits,
   )
@@ -94,7 +94,7 @@ test "attachment streaming preserves data beyond the record allocation limit" {
     found[0].copy_to(
       @moonmcap.new_write_sink(part => {
         largest_write = largest_write.max(part.length())
-        sink.write_bytes(part[:])
+        sink.write_bytesview(part[:])
       }),
     ),
   )
@@ -147,7 +147,7 @@ test "selective range scan preserves inclusive time and physical tie order" {
 test "failed attachment source closes the writer after writing begins" {
   let output = @buffer.Buffer::Buffer()
   let writer = @moonmcap.new_stream_writer(
-    @moonmcap.new_write_sink(part => output.write_bytes(part[:])),
+    @moonmcap.new_write_sink(part => output.write_bytesview(part[:])),
   )
   let input = @moonmcap.new_read_source(10UL, (_, _) => b"")
   try writer.add_attachment_from(input, "short", "raw") catch {
@@ -203,7 +203,7 @@ test "auxiliary copy preserves same-name attachments and honors the allowlist" {
   for name in ["calibration", "other"] {
     let bytes = @buffer.Buffer::Buffer()
     let writer = @moonmcap.new_stream_writer(
-      @moonmcap.new_write_sink(part => bytes.write_bytes(part[:])),
+      @moonmcap.new_write_sink(part => bytes.write_bytesview(part[:])),
       options=attachment_test_options,
       limits=attachment_test_limits,
     )

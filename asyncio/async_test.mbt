@@ -115,7 +115,7 @@ async test "asynchronous MIDX2 reads pages and participates in decoded dataset p
     fn(id) {
       let buffer = @buffer.Buffer::Buffer()
       files[id] = buffer
-      @mcap.new_write_sink(fn(data) { buffer.write_bytes(data[:]) })
+      @mcap.new_write_sink(fn(data) { buffer.write_bytesview(data[:]) })
     },
     fn(id) { @mcap.memory_source(files[id].to_bytes()) },
     fn(id) { files.remove(id) },
@@ -126,7 +126,7 @@ async test "asynchronous MIDX2 reads pages and participates in decoded dataset p
     @mcap.build_disk_sidecar(
       @mcap.memory_source(raw),
       storage,
-      @mcap.new_write_sink(fn(data) { bytes.write_bytes(data[:]) }),
+      @mcap.new_write_sink(fn(data) { bytes.write_bytesview(data[:]) }),
       fn(_) { fingerprint },
       page_entries=3,
     ),
@@ -307,7 +307,7 @@ async test "unified async datasets combine sidecars JSON filtering paging and se
     .write_ndjson(
       @asyncio.new_sink(async fn(bytes) {
         @async.pause()
-        output.write_bytes(bytes[:])
+        output.write_bytesview(bytes[:])
       }),
       content=filter,
     )
@@ -514,7 +514,7 @@ async test "async writer applies sequential backpressure and writes complete ind
     active[0] += 1
     active[1] = active[1].max(active[0])
     @async.pause()
-    output.write_bytes(bytes[:])
+    output.write_bytesview(bytes[:])
     active[0] -= 1
   })
   let writer = @asyncio.new_writer(
@@ -614,7 +614,7 @@ async test "rotation produces independent complete files with all declarations" 
       outputs.push(out)
       @asyncio.new_sink(async fn(bytes) {
         @async.pause()
-        out.write_bytes(bytes[:])
+        out.write_bytesview(bytes[:])
       })
     },
     segment_messages=3,
@@ -658,7 +658,7 @@ async test "rotation time and byte targets preserve complete message order" {
         outputs.push(out)
         @asyncio.new_sink(async fn(bytes) {
           @async.pause()
-          out.write_bytes(bytes[:])
+          out.write_bytesview(bytes[:])
         })
       },
       segment_messages=100,

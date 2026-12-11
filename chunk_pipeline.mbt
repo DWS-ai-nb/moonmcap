@@ -28,10 +28,10 @@ pub fn resumable_chunk_merge(
 ///|
 fn encode_chunk_pipeline(chunk : Bytes, merge : Bytes) -> Bytes raise McapError {
   let buffer = @buffer.Buffer::Buffer()
-  buffer.write_bytes(b"CJOB2\r\n\x00")
+  buffer.write_bytesview(b"CJOB2\r\n\x00")
   for bytes in [chunk, merge] {
     buffer.write_uint_le(bytes.length().reinterpret_as_uint())
-    buffer.write_bytes(bytes[:])
+    buffer.write_bytesview(bytes[:])
   }
   let body = buffer.to_bytes()
   if body.length() > 8 * 1024 * 1024 - 4 {

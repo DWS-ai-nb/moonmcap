@@ -459,12 +459,12 @@ fn StreamWriter::finish_output(self : StreamWriter) -> Unit raise McapError {
     let begin = out.length()
     for (op, body) in self.summary {
       if op == opcode {
-        out.write_bytes(frame(op, body)[:])
+        out.write_bytesview(frame(op, body)[:])
         self.records += 1
       }
     }
     if opcode == 0x0b {
-      out.write_bytes(frame(opcode, statistics)[:])
+      out.write_bytesview(frame(opcode, statistics)[:])
       self.records += 1
     }
     if out.length() > begin {
@@ -477,7 +477,7 @@ fn StreamWriter::finish_output(self : StreamWriter) -> Unit raise McapError {
   }
   let offset_start = start + out.length().to_uint64()
   for group in groups {
-    out.write_bytes(frame(0x0e, encode_summary_offset(group))[:])
+    out.write_bytesview(frame(0x0e, encode_summary_offset(group))[:])
     self.records += 1
   }
   if out.length() > self.options.summary_bytes ||

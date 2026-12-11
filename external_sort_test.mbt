@@ -7,7 +7,7 @@ fn memory_sort_storage(
     fn(id) {
       let out = @buffer.Buffer::Buffer()
       files[id] = out
-      @moonmcap.new_write_sink(fn(bytes) { out.write_bytes(bytes[:]) })
+      @moonmcap.new_write_sink(fn(bytes) { out.write_bytesview(bytes[:]) })
     },
     fn(id) { @moonmcap.memory_source(files[id].to_bytes()) },
     fn(id) { files.remove(id) },
@@ -42,7 +42,7 @@ test "external merge uses multiple bounded runs and preserves stable duplicates"
   let report = @moonmcap.external_merge(
     sources,
     memory_sort_storage(files, closed),
-    @moonmcap.new_write_sink(fn(bytes) { output.write_bytes(bytes[:]) }),
+    @moonmcap.new_write_sink(fn(bytes) { output.write_bytesview(bytes[:]) }),
     options~,
   )
   let actual = @moonmcap.read_log(output.to_bytes())
@@ -80,7 +80,7 @@ test "external merge remaps conflicting IDs and retains attachments and metadata
         @moonmcap.memory_source(@moonmcap.write_chunked(second)),
       ],
       memory_sort_storage(files, closed),
-      @moonmcap.new_write_sink(fn(b) { output.write_bytes(b[:]) }),
+      @moonmcap.new_write_sink(fn(b) { output.write_bytesview(b[:]) }),
     ),
   )
   let actual = @moonmcap.read_log(output.to_bytes())
@@ -138,7 +138,7 @@ test "external merge rejects corruption in inputs and temporary runs" {
       fn(id) {
         let out = @buffer.Buffer::Buffer()
         files[id] = out
-        @moonmcap.new_write_sink(fn(b) { out.write_bytes(b[:]) })
+        @moonmcap.new_write_sink(fn(b) { out.write_bytesview(b[:]) })
       },
       fn(id) {
         let bytes = files[id].to_bytes()

@@ -22,8 +22,8 @@ struct ChunkJobState {
 ///|
 fn encode_chunk_job(state : ChunkJobState) -> Bytes raise McapError {
   let out = @buffer.Buffer::Buffer()
-  out.write_bytes(b"CJOB1\r\n\x00"[:])
-  out.write_bytes(state.settings[:])
+  out.write_bytesview(b"CJOB1\r\n\x00"[:])
+  out.write_bytesview(state.settings[:])
   out.write_uint_le(state.inputs.length().reinterpret_as_uint())
   for digest in state.inputs {
     checkpoint_text(out, digest)
