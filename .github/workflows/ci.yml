@@ -112,6 +112,15 @@ jobs:
       - name: Preserve unknown attachment creation times and reject genuine time overflow
         if: matrix.target == 'js'
         run: python tools/clip_clock_interop.py
+      - name: Recover missing attachment blocks and verify the restored MCAP
+        if: matrix.target == 'js'
+        run: python tools/parcel_interop.py
+      - name: Seek across multiple unindexed recordings
+        if: matrix.target == 'js'
+        run: python tools/seekmap_interop.py
+      - name: Detect overlapping events, export and reopen a multi-window recording
+        if: matrix.target == 'js'
+        run: python tools/reel_interop.py
       - name: Validate incident and resume settings before opening any output
         if: matrix.target == 'js'
         run: python tools/incident_preflight.py

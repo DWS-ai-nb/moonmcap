@@ -1,0 +1,12 @@
+supported_targets = "js"
+
+import {
+  "DWS-ai-nb/moonmcap" @mcap,
+  "DWS-ai-nb/moonmcap/nodeio",
+}
+
+pkgtype(kind: "executable")
+
+options(
+  targets: { "main.mbt": [ "js" ] },
+)

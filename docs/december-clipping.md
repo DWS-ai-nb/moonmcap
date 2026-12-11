@@ -9,6 +9,16 @@
 | 大附件资源边界 | 附件共 17,825,792 字节。对本组小消息夹具的 Node 文件描述符观测中，单次读写最大各 65,536 字节。`stream-transform` 使用 1 MiB 临时排序预算完成。 |
 | 依赖方 | 候选模块 `DWS-ai-nb/moonmcap@0.18.0` 与上游分开。实际 ZIP 的独立消费者在 JS、Wasm 上执行 17 MiB 裁剪及逐块比对。线上安装须另查 [发行核验](distribution.md)。 |
 
+## 从查询到交付
+
+| 使用者的问题 | 可复验的行为 | 独立验证命令 |
+| --- | --- | --- |
+| 录制没有可用摘要，能否定位多个设备的同一时刻？ | [回放目录](seekmap.md)保存原始消息位置，按时钟映射合并正逆向页，验证 100,001 条消息的尾部查找。 | `python tools/seekmap_interop.py` |
+| 多个传感器同时触发时，能否导出一次并找回原时间？ | [多事件裁剪](reel.md)计算交集、合并相交时间窗，按时段选择标定版本。独立重开两种布局的输出，核对 9 条消息、两个附件、时间映射和索引。 | `python tools/reel_interop.py` |
+| 中断后能否只补齐丢失的标定数据？ | [附件分片](parcel.md)验证检查点和落盘内容，重发所缺块，重组后逐字节核对，复查新 MCAP 的 CRC 和索引。 | `python tools/parcel_interop.py` |
+
+三组测试均使用程序生成的录制。回放目录、分片与检查点是库自用的辅助格式，最终供其他读者读取的文件仍为 MCAP。
+
 ## 复现步骤
 
 在仓库根目录运行，使用 Python 3.12 或 3.13、Node.js 22.3 及以上和项目支持的 MoonBit 工具链。正式 CI 在依赖安装后执行相同脚本。
@@ -23,7 +33,7 @@ python tools/verify_clip_install.py
 
 [互操作脚本](../tools/large_clip_interop.py) 先构建 CLI，生成确定性载荷并计算独立摘要。读回时核对消息话题、序号、内容、发布时间、记录时间、附件名称与类型、元数据和附件索引偏移及长度。针对 Python 读者默认未核对的校验字段，另用 zlib 验算附件和摘要 CRC。原输入也是测试结束前的核对对象。
 
-载荷的 SHA-256 为 `974bc06af36c4743d97e1b0e2efcade8f7ef330ee260ea3d6aea0b963e0775ab`。逐项结果写入 `_interop/large-clip/report.json`。安装脚本在空白临时目录中用候选 ZIP 建立离线索引和缓存，执行 moon add，逐文件比对安装内容。在 JS、Wasm 上各核对 272 个窗口并实际调用九个公开接口。结果写入 `_interop/clip-install/archive.json`。线上复验需要单独运行 `python tools/verify_clip_install.py --registry`。
+载荷的 SHA-256 为 `974bc06af36c4743d97e1b0e2efcade8f7ef330ee260ea3d6aea0b963e0775ab`。逐项结果写入 `_interop/large-clip/report.json`。安装脚本在空白临时目录中用候选 ZIP 建立离线索引和缓存，执行 moon add，逐文件比对安装内容。在 JS、Wasm 上各核对 272 个窗口，并实际调用流式裁剪、分片恢复、跨录制回放与多事件裁剪接口。结果写入 `_interop/clip-install/archive.json`。线上复验需要单独运行 `python tools/verify_clip_install.py --registry`。
 
 在干净的 Git 检出目录执行 `python tools/verify.py --profile clipping` 可一次完成专项复测。结果见 `_interop/verification/latest.json`。除上述用例外，还包括下列独立检查。
 

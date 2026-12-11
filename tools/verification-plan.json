@@ -464,6 +464,18 @@
     [
       "python",
       "tools/clip_install_contracts.py"
+    ],
+    [
+      "python",
+      "tools/parcel_interop.py"
+    ],
+    [
+      "python",
+      "tools/seekmap_interop.py"
+    ],
+    [
+      "python",
+      "tools/reel_interop.py"
     ]
   ],
   "public": [
@@ -667,6 +679,18 @@
     [
       "python",
       "tools/clip_install_contracts.py"
+    ],
+    [
+      "python",
+      "tools/parcel_interop.py"
+    ],
+    [
+      "python",
+      "tools/seekmap_interop.py"
+    ],
+    [
+      "python",
+      "tools/reel_interop.py"
     ]
   ]
 }

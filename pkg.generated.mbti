@@ -31,6 +31,8 @@ pub fn build_paged_field_index(ReadSource, WriteSink, Array[String], (ReadSource
 
 pub fn build_query_index(Log) -> QueryIndex raise McapError
 
+pub fn build_seek_map(ReadSource, () -> String raise McapError, options? : SeekMapOptions, cancelled? : () -> Bool) -> SeekMap raise McapError
+
 pub fn build_sidecar(ReadSource, (ReadSource) -> String raise McapError, identity? : String, limits? : Limits, index_bytes? : Int32, declaration_bytes? : Int32, cancelled? : () -> Bool) -> Bytes raise McapError
 
 pub fn calibrate_log(Log, ClockMap, same_publish_clock? : Bool) -> Log raise McapError
@@ -52,6 +54,8 @@ pub fn clip_stream_options() -> ClipStreamOptions
 pub fn clock_map(Array[ClockAnchor], extrapolate? : Bool) -> ClockMap raise McapError
 
 pub fn codec_worker_handler(input_bytes? : Int32, output_bytes? : Int32, context_bytes? : Int32) -> ((String) -> String) raise McapError
+
+pub fn combine_reel_events(ReelTrigger, ArrayView[Array[EventSpan]], cancelled? : () -> Bool) -> ReelDiscovery raise McapError
 
 pub fn compare_payload_schemas(Schema, Schema, issue_limit? : Int32) -> Json raise McapError
 
@@ -99,7 +103,15 @@ pub fn decode_metadata(Bytes, limits? : Limits) -> Metadata raise McapError
 
 pub fn decode_metadata_index(Bytes, limits? : Limits) -> MetadataIndex raise McapError
 
+pub fn decode_parcel_manifest(Bytes, max_blocks? : Int32, max_payload? : UInt64) -> ParcelManifest raise McapError
+
 pub fn decode_records(Bytes, limits? : Limits, base? : Int32) -> Array[Record] raise McapError
+
+pub fn decode_reel_recipe(Bytes) -> (ReelRecipe, ReelLimits) raise McapError
+
+pub fn decode_reel_timeline(Bytes) -> ReelTimeline raise McapError
+
+pub fn decode_reel_trigger(Bytes) -> ReelTrigger raise McapError
 
 pub fn decode_schema(Bytes, limits? : Limits) -> Schema raise McapError
 
@@ -122,6 +134,8 @@ pub fn diagnosis_json(FileDiagnosis) -> Json
 pub fn diff_options() -> DiffOptions
 
 pub fn diff_sources(ReadSource, ReadSource, options? : DiffOptions) -> Json raise McapError
+
+pub fn discover_reel(QuerySource, ReelTrigger, pending_bytes? : Int32, cancelled? : () -> Bool) -> ReelDiscovery raise McapError
 
 pub fn edit_payload_json(Json, Array[PayloadEdit]) -> Json raise McapError
 
@@ -213,6 +227,8 @@ pub fn new_attachment_export_journal(AttachmentExportPlan, (AttachmentIndex) -> 
 
 pub fn new_builder(profile? : String, limits? : Limits) -> LogBuilder raise McapError
 
+pub fn new_parcel_store(String, (UInt64, Int32) -> Bytes raise McapError, (UInt64, Bytes) -> Unit raise McapError, flush? : () -> Unit raise McapError) -> ParcelStore raise McapError
+
 pub fn new_read_source(UInt64, (UInt64, Int32) -> Bytes raise McapError) -> ReadSource
 
 pub fn new_stream_writer(WriteSink, profile? : String, options? : StreamOptions, limits? : Limits) -> StreamWriter raise McapError
@@ -239,6 +255,8 @@ pub fn open_reader(ReadSource, limits? : Limits, cache_bytes? : Int32, summary_b
 
 pub fn open_recording_session(Log, RecordingStorage, manifest? : Bytes, options? : RecordingOptions) -> RecordingSession raise McapError
 
+pub fn open_seek_map(ReadSource, Bytes, () -> String raise McapError, options? : SeekMapOptions, verify_directory? : Bool, cancelled? : () -> Bool) -> SeekMap raise McapError
+
 pub fn open_sidecar(ReadSource, Bytes, IndexVerification, limits? : Limits, index_bytes? : Int32, cache_bytes? : Int32) -> SidecarReader raise McapError
 
 pub fn parse_command(Array[String]) -> CommandOptions raise McapError
@@ -252,6 +270,8 @@ pub fn payload_decoder((Schema?, Channel, Bytes) -> Json raise McapError) -> Pay
 pub fn payload_normalizer(Array[NormalizedField]) -> PayloadNormalizer raise McapError
 
 pub fn payload_rewriter((Schema?, Channel, Bytes, Array[PayloadEdit]) -> Bytes raise McapError) -> PayloadRewriter
+
+pub fn plan_reel(ReadSource, ReelRecipe, limits? : ReelLimits, revision? : () -> String raise McapError, cancelled? : () -> Bool) -> ReelPlan raise McapError
 
 pub fn protobuf_decoder(Bytes, options? : ProtobufOptions) -> ProtobufDecoder raise McapError
 
@@ -269,6 +289,8 @@ pub fn read_diagnostics_json(ReadDiagnostics) -> Json
 
 pub fn read_log(Bytes, limits? : Limits) -> Log raise McapError
 
+pub fn read_reel_timeline(ReadSource, limits? : Limits, declaration_bytes? : Int32, cancelled? : () -> Bool) -> ReelTimeline raise McapError
+
 pub fn rebuild_indexes(Bytes, compression? : Compression, messages_per_chunk? : Int32, limits? : Limits) -> IndexRepair raise McapError
 
 pub fn recording_options() -> RecordingOptions
@@ -282,6 +304,16 @@ pub fn recover_blocks(ReadSource, WriteSink, limits? : Limits, options? : Stream
 pub fn recover_blocks_detailed(ReadSource, WriteSink, limits? : Limits, options? : StreamOptions, summary_bytes? : Int32, max_ranges? : Int32) -> Json raise McapError
 
 pub fn recover_prefix(Bytes, limits? : Limits) -> RecoveryReport raise McapError
+
+pub fn reel_events(ArrayView[EventSpan], before? : UInt64, after? : UInt64, closed_only? : Bool) -> Array[ReelWindow] raise McapError
+
+pub fn reel_limits() -> ReelLimits
+
+pub fn reel_recipe(Array[ReelWindow]) -> ReelRecipe
+
+pub fn reel_timeline(ArrayView[ReelWindow], clock? : ReelClock) -> ReelTimeline raise McapError
+
+pub fn reel_trigger(Array[EventRule], Int32) -> ReelTrigger
 
 pub fn repair_prefix(Bytes, limits? : Limits) -> (Bytes, RecoveryReport) raise McapError
 
@@ -306,6 +338,16 @@ pub fn scan_file(Bytes, limits? : Limits) -> Array[Record] raise McapError
 pub fn scan_source(ReadSource, SourceVisitor, limits? : Limits, declaration_bytes? : Int32, cancelled? : () -> Bool, trace? : (SourceScanEvent) -> Unit) -> UInt64 raise McapError
 
 pub fn scan_source_streaming(ReadSource, SourceVisitor, limits? : Limits, declaration_bytes? : Int32, cancelled? : () -> Bool, trace? : (SourceScanEvent) -> Unit, attachment_ref? : (AttachmentRef) -> Unit raise McapError) -> UInt64 raise McapError
+
+pub fn seek_budget() -> SeekBudget
+
+pub fn seek_map_options() -> SeekMapOptions
+
+pub fn seek_request(start_time? : UInt64, end_time? : UInt64, descending? : Bool, topics? : Array[String], tracks? : Array[String]) -> SeekRequest
+
+pub fn seek_timeline(Array[SeekTrack]) -> SeekTimeline raise McapError
+
+pub fn seek_track(String, SeekMap, clock? : ClockMap) -> SeekTrack raise McapError
 
 pub fn shift_time(Log, UInt64, backwards? : Bool) -> Log raise McapError
 
@@ -582,9 +624,11 @@ pub struct AttachmentRef {
 }
 pub fn AttachmentRef::copy_to(Self, WriteSink, cancelled? : () -> Bool) -> Bool raise McapError
 pub fn AttachmentRef::info(Self) -> AttachmentIndex
+pub fn AttachmentRef::parcel_sender(Self, String, block_bytes? : Int32, max_blocks? : Int32, limits? : Limits, cancelled? : () -> Bool) -> ParcelSender raise McapError
 pub fn AttachmentRef::read_range(Self, UInt64, Int32, max_bytes? : Int32, limits? : Limits, cancelled? : () -> Bool) -> Bytes raise McapError
 pub fn AttachmentRef::resume_copy(Self, ReadSource, (Bytes) -> Unit raise McapError, Bytes, limits? : Limits, cancelled? : () -> Bool) -> AttachmentCopy raise McapError
 pub fn AttachmentRef::start_copy(Self, WriteSink, limits? : Limits) -> AttachmentCopy raise McapError
+pub fn AttachmentRef::start_parcel_index(Self, String, block_bytes? : Int32, max_blocks? : Int32, limits? : Limits, cancelled? : () -> Bool) -> ParcelIndexing raise McapError
 pub fn AttachmentRef::verify_payload(Self, limits? : Limits, cancelled? : () -> Bool) -> AttachmentPayloadCheck raise McapError
 
 pub struct AttachmentSelection {
@@ -1448,6 +1492,173 @@ pub struct PagedFieldHeader {
 pub fn PagedFieldHeader::decode_page(Self, Bytes) -> FieldPage raise McapError
 pub fn PagedFieldHeader::layout(Self) -> FieldPageLayout
 
+pub struct ParcelBlock {
+  number : Int32
+  offset : UInt64
+  length : Int32
+  hash : UInt64
+}
+
+pub struct ParcelCollection {
+  manifest : ParcelManifest
+  // private fields
+}
+pub fn ParcelCollection::append_to(Self, StreamWriter, cancelled? : () -> Bool) -> ParcelReceipt raise McapError
+pub fn ParcelCollection::extract(Self, WriteSink, cancelled? : () -> Bool) -> ParcelReceipt raise McapError
+pub fn ParcelCollection::import_bundle(Self, ReadSource, max_blocks? : Int32, max_bytes? : UInt64, cancelled? : () -> Bool) -> ParcelImport raise McapError
+pub fn ParcelCollection::missing(Self, start? : Int32, max_runs? : Int32, max_blocks? : Int32, max_bytes? : UInt64) -> ParcelRequest raise McapError
+pub fn ParcelCollection::preview(Self, UInt64, Int32, max_bytes? : Int32, cancelled? : () -> Bool) -> Bytes raise McapError
+pub fn ParcelCollection::progress(Self) -> ParcelProgress
+pub fn ParcelCollection::window(Self, UInt64, UInt64) -> ParcelWindow raise McapError
+
+pub struct ParcelDispatch {
+  sent_blocks : Int32
+  sent_bytes : UInt64
+  wire_bytes : UInt64
+  next_ordinal : Int32?
+}
+
+pub struct ParcelImport {
+  blocks : Int32
+  new_blocks : Int32
+  duplicate_blocks : Int32
+  payload_bytes : UInt64
+  progress : ParcelProgress
+}
+
+pub struct ParcelIndexProgress {
+  scanned_bytes : UInt64
+  total_bytes : UInt64
+  indexed_blocks : Int32
+  total_blocks : Int32
+  ready : Bool
+}
+
+pub struct ParcelIndexing {
+  // private fields
+}
+pub fn ParcelIndexing::progress(Self) -> ParcelIndexProgress
+pub fn ParcelIndexing::sender(Self) -> ParcelSender raise McapError
+pub fn ParcelIndexing::step(Self, max_blocks? : Int32, cancelled? : () -> Bool) -> ParcelIndexProgress raise McapError
+
+pub struct ParcelManifest {
+  source_id : String
+  source_bytes : UInt64
+  index : AttachmentIndex
+  block_bytes : Int32
+  blocks : Int32
+  header_crc : UInt32
+  record_crc : UInt32
+  calculated_crc : UInt32
+  payload_hash : UInt64
+  fingerprint : UInt64
+  // private fields
+}
+pub fn ParcelManifest::bind(Self, AttachmentRef, String, limits? : Limits, cancelled? : () -> Bool) -> ParcelSender raise McapError
+pub fn ParcelManifest::block(Self, Int32) -> ParcelBlock raise McapError
+pub fn ParcelManifest::collection(Self, String) -> ParcelCollection raise McapError
+pub fn ParcelManifest::encode(Self) -> Bytes
+pub fn ParcelManifest::read_receipt(Self, Bytes, String) -> ParcelReceipt raise McapError
+pub fn ParcelManifest::read_request(Self, Bytes, max_runs? : Int32, max_blocks? : Int32, max_bytes? : UInt64) -> ParcelRequest raise McapError
+pub fn ParcelManifest::receiver(Self, ParcelStore) -> ParcelReceiver
+pub fn ParcelManifest::request_range(Self, Int32, Int32) -> ParcelRequest raise McapError
+pub fn ParcelManifest::resume_receiver(Self, ParcelStore, Bytes, repair? : Bool, cancelled? : () -> Bool) -> ParcelReceiver raise McapError
+
+pub struct ParcelProgress {
+  received_blocks : Int32
+  received_bytes : UInt64
+  missing_blocks : Int32
+  missing_bytes : UInt64
+  complete : Bool
+}
+
+pub struct ParcelReceipt {
+  source_id : String
+  store_id : String
+  fingerprint : UInt64
+  payload_bytes : UInt64
+  payload_hash : UInt64
+  blocks : Int32
+  record_crc : UInt32
+  crc_verified : Bool
+}
+pub fn ParcelReceipt::encode(Self) -> Bytes
+
+pub struct ParcelReceiver {
+  manifest : ParcelManifest
+  // private fields
+}
+pub fn ParcelReceiver::accept(Self, Bytes, cancelled? : () -> Bool) -> ParcelProgress raise McapError
+pub fn ParcelReceiver::append_to(Self, StreamWriter, cancelled? : () -> Bool) -> ParcelReceipt raise McapError
+pub fn ParcelReceiver::checkpoint(Self, cancelled? : () -> Bool) -> Bytes raise McapError
+pub fn ParcelReceiver::finish(Self, cancelled? : () -> Bool) -> ParcelReceipt raise McapError
+pub fn ParcelReceiver::has_block(Self, Int32) -> Bool raise McapError
+pub fn ParcelReceiver::invalidate(Self, Int32, Int32) -> ParcelProgress raise McapError
+pub fn ParcelReceiver::missing(Self, start? : Int32, end? : Int32?, max_runs? : Int32, max_blocks? : Int32, max_bytes? : UInt64) -> ParcelRequest raise McapError
+pub fn ParcelReceiver::preview(Self, UInt64, Int32, max_bytes? : Int32, cancelled? : () -> Bool) -> Bytes raise McapError
+pub fn ParcelReceiver::progress(Self) -> ParcelProgress
+pub fn ParcelReceiver::repair(Self, Bytes, cancelled? : () -> Bool) -> ParcelRepair raise McapError
+pub fn ParcelReceiver::scrub(Self, start? : Int32, max_blocks? : Int32, discover? : Bool, cancelled? : () -> Bool) -> ParcelScrub raise McapError
+pub fn ParcelReceiver::window(Self, UInt64, UInt64) -> ParcelWindow raise McapError
+
+pub struct ParcelRepair {
+  first : Int32
+  count : Int32
+  repaired : Int32?
+  remaining : Int32
+  progress : ParcelProgress
+}
+
+pub struct ParcelRequest {
+  fingerprint : UInt64
+  blocks : Int32
+  payload_bytes : UInt64
+  next : Int32?
+  // private fields
+}
+pub fn ParcelRequest::encode(Self) -> Bytes
+pub fn ParcelRequest::runs(Self) -> Array[ParcelRun]
+
+pub struct ParcelRun {
+  first : Int32
+  count : Int32
+  offset : UInt64
+  length : UInt64
+}
+
+pub struct ParcelScrub {
+  scanned : Int32
+  read_bytes : UInt64
+  recovered_blocks : Int32
+  lost_blocks : Int32
+  next : Int32?
+  progress : ParcelProgress
+}
+
+pub struct ParcelSender {
+  // private fields
+}
+pub fn ParcelSender::dispatch(Self, Bytes, (Int32, Bytes) -> Bool raise McapError, start_ordinal? : Int32, max_runs? : Int32, max_blocks? : Int32, max_bytes? : UInt64, cancelled? : () -> Bool) -> ParcelDispatch raise McapError
+pub fn ParcelSender::manifest(Self) -> ParcelManifest
+pub fn ParcelSender::packet(Self, Int32, cancelled? : () -> Bool) -> Bytes raise McapError
+pub fn ParcelSender::parity(Self, Int32, Int32, cancelled? : () -> Bool) -> Bytes raise McapError
+pub fn ParcelSender::write_bundle(Self, Bytes, WriteSink, max_blocks? : Int32, max_bytes? : UInt64, cancelled? : () -> Bool) -> ParcelDispatch raise McapError
+
+pub struct ParcelStore {
+  identity : String
+  // private fields
+}
+
+pub struct ParcelWindow {
+  offset : UInt64
+  length : UInt64
+  first_block : Int32
+  block_count : Int32
+  covered_bytes : UInt64
+  missing_blocks : Int32
+  missing_bytes : UInt64
+}
+
 pub struct PayloadDecoder {
   decode_payload : (Schema?, Channel, Bytes) -> Json raise McapError
 }
@@ -1757,6 +1968,170 @@ pub(all) struct RecoveryReport {
   reason : String
 }
 
+pub(all) struct ReelAsset {
+  name : String
+  media_type : String?
+  policy : ReelAttachmentPolicy
+  required : Bool
+  max_age : UInt64?
+}
+
+pub struct ReelAssetUse {
+  original : AttachmentIndex
+  output_time : UInt64
+  section : Int32
+  carried : Bool
+}
+
+pub(all) enum ReelAttachmentPolicy {
+  InSections
+  CarryLatest
+}
+
+pub(all) enum ReelClock {
+  Original
+  Packed(UInt64)
+}
+
+pub struct ReelCoincidence {
+  start : UInt64
+  end : UInt64
+  peak_topics : Int32
+  contributors : Array[String]
+  window : ReelWindow
+}
+
+pub struct ReelDiscovery {
+  messages : UInt64
+  spans : Int32
+  incomplete : Int32
+  coincidences : Array[ReelCoincidence]
+}
+pub fn ReelDiscovery::json(Self) -> Json
+pub fn ReelDiscovery::windows(Self) -> Array[ReelWindow]
+
+pub struct ReelInterval {
+  section : Int32
+  start : UInt64
+  end : UInt64
+  output_start : UInt64
+  output_end : UInt64
+}
+
+pub(all) struct ReelLimits {
+  input : Limits
+  index_bytes : Int32
+  declaration_bytes : Int32
+  auxiliary_bytes : Int32
+  max_asset_records : Int32
+  asset_bytes : UInt64
+  pending_bytes : Int32
+  message_bytes : UInt64
+  messages : UInt64
+  writer : StreamOptions
+}
+
+pub struct ReelPlan {
+  timeline : ReelTimeline
+  source_size : UInt64
+  asset_bytes : UInt64
+  metadata_bytes : Int32
+  // private fields
+}
+pub fn ReelPlan::assets(Self) -> Array[ReelAssetUse]
+pub fn ReelPlan::describe(Self) -> Json
+pub fn ReelPlan::preview(Self, verify_assets? : Bool, cancelled? : () -> Bool) -> ReelReport raise McapError
+pub fn ReelPlan::verify(Self, ReadSource, cancelled? : () -> Bool) -> ReelVerification raise McapError
+pub fn ReelPlan::write(Self, WriteSink, cancelled? : () -> Bool) -> ReelReport raise McapError
+
+pub struct ReelPosition {
+  section : Int32
+  original_time : UInt64
+  output_time : UInt64
+  events : Array[String]
+}
+pub fn ReelPosition::json(Self) -> Json
+
+pub(all) struct ReelRecipe {
+  windows : Array[ReelWindow]
+  topics : Array[String]
+  assets : Array[ReelAsset]
+  clock : ReelClock
+  keep_metadata : Bool
+  require_messages : Bool
+  shift_publish : Bool
+}
+
+pub struct ReelReport {
+  messages : UInt64
+  payload_bytes : UInt64
+  attachments : Int32
+  asset_bytes : UInt64
+  checksums_verified : Int32
+  metadata : Int32
+  sections : Array[ReelSectionStats]
+  output_bytes : UInt64
+  peak_chunk_bytes : Int32
+}
+pub fn ReelReport::json(Self) -> Json
+
+pub struct ReelSection {
+  start : UInt64
+  end : UInt64
+  output_start : UInt64
+  output_end : UInt64
+  events : ArrayView[ReelWindow]
+}
+
+pub struct ReelSectionStats {
+  section : Int32
+  messages : UInt64
+  payload_bytes : UInt64
+  first_time : UInt64?
+  last_time : UInt64?
+}
+
+pub struct ReelTimeline {
+  sections : ArrayView[ReelSection]
+  clock : ReelClock
+  events : Int32
+  dropped_ns : UInt64
+}
+pub fn ReelTimeline::forward(Self, UInt64) -> ReelPosition?
+pub fn ReelTimeline::json(Self) -> Json
+pub fn ReelTimeline::original_ranges(Self, UInt64, UInt64) -> Array[ReelInterval] raise McapError
+pub fn ReelTimeline::reverse(Self, UInt64) -> ReelPosition?
+
+pub(all) struct ReelTrigger {
+  rules : Array[EventRule]
+  minimum_topics : Int32
+  minimum_span : UInt64
+  before : UInt64
+  after : UInt64
+  start : UInt64
+  end : UInt64
+  closed_only : Bool
+  max_events : Int32
+}
+
+pub struct ReelVerification {
+  messages : UInt64
+  payload_bytes : UInt64
+  assets : Int32
+  asset_bytes : UInt64
+  attachment_checksums : Int32
+  metadata : Int32
+  input_payload_windows : UInt64
+  output_bytes : UInt64
+}
+pub fn ReelVerification::json(Self) -> Json
+
+pub(all) struct ReelWindow {
+  id : String
+  start : UInt64
+  end : UInt64
+}
+
 pub struct Replay {
   source : QuerySource
   query : Query
@@ -1840,6 +2215,137 @@ pub fn Schema::to_repr(Self) -> @debug.Repr
 type SchemaComparison
 
 type SchemaDecoder
+
+pub(all) struct SeekBudget {
+  max_candidates : Int32
+  max_result_bytes : Int32
+  max_page_size : Int32
+  max_scan_messages : Int32
+}
+
+pub(all) struct SeekJump {
+  context : SeekWarmup?
+  page : SeekPage
+}
+
+pub struct SeekMap {
+  // private fields
+}
+pub fn SeekMap::declaration_log(Self) -> Log
+pub fn SeekMap::encode(Self) -> Bytes
+pub fn SeekMap::stats(Self) -> SeekMapStats
+
+pub(all) struct SeekMapOptions {
+  limits : Limits
+  flat_messages : Int32
+  max_blocks : Int32
+  max_index_bytes : Int32
+  declaration_bytes : Int32
+  summary_bytes : Int32
+}
+
+pub(all) struct SeekMapStats {
+  messages : Int32
+  blocks : Int32
+  chunk_blocks : Int32
+  bands : Int32
+  first_time : UInt64?
+  last_time : UInt64?
+  recording_bytes : UInt64
+  skipped_attachment_record_bytes : UInt64
+  index_bytes : Int32
+}
+
+pub(all) struct SeekMessage {
+  track : String
+  topic : String
+  time : UInt64
+  ordinal : Int32
+  message : Message
+}
+
+pub(all) struct SeekMissing {
+  track : String
+  channel_id : Int32
+  topic : String
+}
+
+pub(all) struct SeekNeighbors {
+  earlier : SeekMessage?
+  later : SeekMessage?
+  nearest : SeekMessage?
+  distance : UInt64?
+}
+
+pub(all) struct SeekPage {
+  rows : Array[SeekMessage]
+  next : Bytes?
+  plan : SeekPlan
+  stats : SeekReadStats
+}
+
+pub(all) struct SeekPlan {
+  candidate_blocks : Int32
+  candidate_messages : UInt64
+  candidate_span_bytes : UInt64
+  excluded_blocks : UInt64
+  earliest : UInt64?
+  latest : UInt64?
+}
+
+pub struct SeekPlayer {
+  // private fields
+}
+pub fn SeekPlayer::jump(Self, UInt64, context_topics? : Array[String], max_age? : UInt64, cancelled? : () -> Bool) -> SeekJump raise McapError
+pub fn SeekPlayer::next(Self, cancelled? : () -> Bool) -> SeekPage? raise McapError
+pub fn SeekPlayer::position(Self) -> SeekPosition
+
+pub(all) struct SeekPosition {
+  start_time : UInt64
+  after : Bytes?
+  exhausted : Bool
+  delivered : UInt64
+}
+
+pub(all) struct SeekReadStats {
+  scanned_blocks : Int32
+  examined_messages : Int32
+  decoded_chunks : Int32
+  selected_payload_bytes : Int32
+  requests : UInt64
+  bytes_read : UInt64
+}
+
+pub(all) struct SeekRequest {
+  start_time : UInt64
+  end_time : UInt64
+  descending : Bool
+  topics : Array[String]
+  tracks : Array[String]
+}
+
+pub struct SeekTimeline {
+  // private fields
+}
+pub fn SeekTimeline::neighbors(Self, UInt64, tolerance? : UInt64, topics? : Array[String], tracks? : Array[String], budget? : SeekBudget, cancelled? : () -> Bool) -> SeekNeighbors raise McapError
+pub fn SeekTimeline::page(Self, SeekRequest, page_size? : Int32, after? : Bytes, budget? : SeekBudget, cancelled? : () -> Bool) -> SeekPage raise McapError
+pub fn SeekTimeline::plan(Self, SeekRequest, after? : Bytes, budget? : SeekBudget, cancelled? : () -> Bool) -> SeekPlan raise McapError
+pub fn SeekTimeline::player(Self, SeekRequest, page_size? : Int32, budget? : SeekBudget, after? : Bytes) -> SeekPlayer raise McapError
+pub fn SeekTimeline::track(Self, String) -> SeekTrack raise McapError
+pub fn SeekTimeline::warmup(Self, UInt64, max_age? : UInt64, topics? : Array[String], tracks? : Array[String], budget? : SeekBudget, cancelled? : () -> Bool) -> SeekWarmup raise McapError
+
+pub struct SeekTrack {
+  name : String
+  // private fields
+}
+pub fn SeekTrack::declaration_log(Self) -> Log
+
+pub(all) struct SeekWarmup {
+  rows : Array[SeekMessage]
+  missing : Array[SeekMissing]
+  plan : SeekPlan
+  stats : SeekReadStats
+}
 
 pub(all) enum SequencePolicy {
   PreserveSequence

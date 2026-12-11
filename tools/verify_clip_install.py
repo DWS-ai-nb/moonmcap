@@ -20,9 +20,22 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 MOON = os.environ.get("MOON", "moon")
 MODULE = "DWS-ai-nb/moonmcap"
-API = ["stream_slice", "open_clip_source", "stream_transform", "scan_source_streaming",
-       "RangeReader::attachment_catalog", "RangeReader::query_scan",
-       "AttachmentRef::copy_to", "StreamWriter::begin_attachment", "copy_clip_auxiliary"]
+API = [
+    "stream_slice", "open_clip_source", "stream_transform", "scan_source_streaming",
+    "RangeReader::attachment_catalog", "RangeReader::query_scan",
+    "AttachmentRef::copy_to", "StreamWriter::begin_attachment", "copy_clip_auxiliary",
+    "build_seek_map", "open_seek_map", "SeekMap::encode", "SeekMap::stats",
+    "seek_track", "seek_timeline", "seek_request", "SeekTimeline::page",
+    "SeekTimeline::player", "SeekPlayer::jump",
+    "AttachmentRef::parcel_sender", "ParcelSender::manifest", "ParcelManifest::encode",
+    "decode_parcel_manifest", "new_parcel_store", "ParcelManifest::receiver",
+    "ParcelSender::packet", "ParcelReceiver::accept", "ParcelReceiver::checkpoint",
+    "ParcelManifest::resume_receiver", "ParcelReceiver::progress", "ParcelReceiver::missing",
+    "ParcelRequest::encode", "ParcelSender::dispatch", "ParcelReceiver::finish",
+    "reel_recipe", "plan_reel", "ReelPlan::assets", "ReelPlan::write", "ReelPlan::verify",
+    "read_reel_timeline", "ReelTimeline::reverse",
+]
+CHECKS = ("CLIP", "SEEKMAP", "PARCEL", "REEL")
 
 CONSUMER = r'''///|
 test "verify the installed clip API with a 17 MiB payload" {
@@ -44,10 +57,31 @@ test "verify the installed clip API with a 17 MiB payload" {
   }
   ignore(writer.finish())
   let input = encoded.to_bytes()
+  let mut read_bytes = 0UL
   let source = @mcap.new_read_source(input.length().to_uint64(), (offset, size) => {
     if size > 65536 { raise @mcap.io_error("oversized source request") }
+    read_bytes += size.to_uint64()
     input[offset.to_int():offset.to_int() + size].to_owned()
   })
+  // Build, persist and reopen the sparse index without reading the calibration.
+  let sparse = @mcap.build_seek_map(source, () => "input-v1")
+  let reopened = @mcap.open_seek_map(
+    source, sparse.encode(), () => "input-v1", verify_directory=true,
+  )
+  assert_eq(reopened.stats().messages, 2)
+  assert_true(reopened.stats().skipped_attachment_record_bytes > 17825792UL)
+  let timeline = @mcap.seek_timeline([@mcap.seek_track("rig", reopened)])
+  let request = @mcap.seek_request(topics=["/sensor"])
+  let first = timeline.page(request, page_size=1)
+  assert_eq(first.rows.map(r => r.message.log_time), [10UL])
+  let last = timeline.page(request, page_size=1, after=first.next.unwrap())
+  assert_eq(last.rows.map(r => r.message.log_time), [20UL])
+  assert_true(last.next is None)
+  let jump = timeline.player(request, page_size=1).jump(20UL, context_topics=["/sensor"])
+  assert_eq(jump.context.unwrap().rows.map(r => r.time), [10UL])
+  assert_eq(jump.page.rows.map(r => r.time), [20UL])
+  assert_true(read_bytes < 65536UL)
+  println("MOONMCAP_SEEKMAP_17M_OK")
   let mut seen = 0
   let count = @mcap.scan_source_streaming(
     source, @mcap.source_visitor(), attachment_ref=_ => seen += 1,
@@ -93,6 +127,32 @@ test "verify the installed clip API with a 17 MiB payload" {
   }))
   assert_true(valid)
   assert_eq(blocks, 272)
+  // Download the second half backwards. After restart request only the missing half.
+  let sender = files[0].parcel_sender("clipped-v1", block_bytes=65536)
+  let manifest = @mcap.decode_parcel_manifest(sender.manifest().encode())
+  assert_eq(manifest.blocks, 272)
+  let data : Map[UInt64, Bytes] = Map([])
+  let store = @mcap.new_parcel_store(
+    "stage", (offset, _size) => data[offset], (offset, b) => data[offset] = b,
+  )
+  let receiver = manifest.receiver(store)
+  for i in 0..<136 {
+    ignore(receiver.accept(sender.packet(271 - i)))
+  }
+  let resumed = manifest.resume_receiver(store, receiver.checkpoint())
+  assert_eq(resumed.progress().received_blocks, 136)
+  let sent = sender.dispatch(resumed.missing().encode(), (_, packet) => {
+    ignore(resumed.accept(packet))
+    true
+  })
+  assert_eq(sent.sent_bytes, 8912896UL)
+  let receipt = resumed.finish()
+  assert_true(receipt.crc_verified)
+  assert_eq(receipt.payload_bytes, 17825792UL)
+  for i in 0..<272 {
+    assert_eq(data[i.to_uint64() * 65536UL], Bytes::make(65536, (i % 251).to_byte()))
+  }
+  println("MOONMCAP_PARCEL_17M_OK")
   // Verify the API, not only the interface file. Reject all attachments
   // during transform, then exercise the auxiliary-copy path separately.
   let filtered = @buffer.Buffer::Buffer()
@@ -112,6 +172,31 @@ test "verify the installed clip API with a 17 MiB payload" {
   ignore(auxiliary.finish())
   assert_eq(parts, 272)
   println("MOONMCAP_CLIP_17M_OK")
+  // Carry the last calibration into a section starting after its record time.
+  let plan = @mcap.plan_reel(source, {
+    ..@mcap.reel_recipe([{ id: "late", start: 20UL, end: 20UL, }]),
+    topics: ["/sensor"], clock: @mcap.Packed(0UL),
+    assets: [{
+      name: "calibration", media_type: Some("application/octet-stream"),
+      policy: @mcap.CarryLatest, required: true, max_age: Some(10UL),
+    }],
+  })
+  assert_true(plan.assets()[0].carried)
+  assert_eq(plan.assets()[0].output_time, 20UL)
+  let reel = @buffer.Buffer::Buffer()
+  let output = plan.write(@mcap.new_write_sink(b => {
+    if b.length() > 65536 { raise @mcap.io_error("oversized reel write") }
+    reel.write_bytesview(b[:])
+  }))
+  let copy = @mcap.memory_source(reel.to_bytes())
+  let proof = plan.verify(copy)
+  assert_eq(proof.output_bytes, output.output_bytes)
+  assert_eq(proof.messages, 1UL)
+  assert_eq(proof.asset_bytes, 17825792UL)
+  assert_eq(proof.attachment_checksums, 1)
+  assert_eq(proof.input_payload_windows, 272UL)
+  assert_eq(@mcap.read_reel_timeline(copy).reverse(20UL).unwrap().events, ["late"])
+  println("MOONMCAP_REEL_17M_OK")
 }
 '''
 
@@ -261,11 +346,15 @@ def main():
         for target in ["js", "wasm"]:
             run(consumer, "check", "--target", target, "--deny-warn", env=env)
             text = run(consumer, "test", "verify_test.mbt", "--target", target, "--deny-warn", env=env)
-            require("MOONMCAP_CLIP_17M_OK" in text and "passed: 1" in text, text[-800:])
+            require("passed: 1" in text, text[-800:])
+            for scenario in CHECKS:
+                require(f"MOONMCAP_{scenario}_17M_OK" in text,
+                        f"{target} did not finish {scenario}: {text[-800:]}")
             report["targets"].append(target)
+    report["scenarios"] = list(CHECKS)
     report["result"] = "passed"
     output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"{coordinate} {mode} consumer passed on JS and Wasm: 272 verified attachment windows")
+    print(f"{coordinate} {mode} consumer passed on JS and Wasm: 17 MiB clip, seekmap, parcel and reel")
 
 
 if __name__ == "__main__":

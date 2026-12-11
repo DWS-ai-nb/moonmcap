@@ -4,6 +4,8 @@
 
 MoonMCAP 用 MoonBit 读取机器人和传感器日志，按主题、纳秒时间窗及分页条件选取消息，保留标定附件和元数据。当前分支基于 [LilaLola67/moonmcap 0.17.5](https://github.com/LilaLola67/moonmcap)，采用 MIT 许可。上游、十一月贡献和本月改动的边界见 [十二月复核说明](docs/december-clipping.md)。
 
+从无摘要录制中找出异常时段，可以先[按设备时钟回放](docs/seekmap.md)，再[合并事件窗口并保留当时有效的标定附件](docs/reel.md)。传输中断后，可以[检查已落盘的分片并只请求缺口](docs/parcel.md)。三个入口都可独立使用，文件格式保持 MCAP。
+
 **复现大附件裁剪**　运行 `python tools/large_clip_interop.py`。脚本用独立的 Python MCAP 实现生成带索引和无索引的录制，分别检验 `slice`、`stream-transform` 和 `incident clip`。17 MiB 附件按 64 KiB 窗口传输，原有普通记录大小限制保持不变。依赖、预期摘要及失败样例见 [测试步骤](docs/december-clipping.md#复现步骤)。
 
 在干净的 Git 检出目录运行 `python tools/verify.py --profile clipping`，可复测裁剪、错误处理、[归档来源](docs/distribution-provenance.md)及[离线独立安装](docs/distribution.md)。公开安装须在相应版本发布后单独核对。

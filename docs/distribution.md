@@ -14,7 +14,7 @@ python tools/install_smoke.py --audited
 python tools/clip_install_contracts.py
 ```
 
-第一项脚本核对归档成员与 Git 索引，排除未跟踪的文件、登录信息、私人材料和构建缓存。第二项检查 ZIP 中的[许可、改写源文件和测试夹具](distribution-provenance.md)。第三项再次核对同一 ZIP 的 SHA-256，在独立临时 MOON_HOME 中用它和已校验的 async 依赖构造离线索引及缓存。新项目没有 moon.work，执行 moon add --no-update 后逐文件核对安装结果，编译并调用九个公开接口，在两个目标上逐块读回 17 MiB 载荷。离线结果写入 `_interop/clip-install/archive.json`。第四项另外编译使用方的 JS 宿主和独立 worker，离线报告是 `_interop/installed/archive.json`。
+第一项脚本核对归档成员与 Git 索引，排除未跟踪的文件、登录信息、私人材料和构建缓存。第二项检查 ZIP 中的[许可、改写源文件和测试夹具](distribution-provenance.md)。第三项再次核对同一 ZIP 的 SHA-256，在独立临时 MOON_HOME 中用它和已校验的 async 依赖构造离线索引及缓存。新项目没有 moon.work，执行 moon add --no-update 后逐文件核对安装结果，核对 41 个公开接口，编译运行裁剪、回放、断点恢复及事件合并四组消费代码，在两个目标上逐块读回 17 MiB 载荷。离线结果写入 `_interop/clip-install/archive.json`。第四项另外编译使用方的 JS 宿主和独立 worker，离线报告是 `_interop/installed/archive.json`。
 
 最后一项只修改临时副本，分别验证两个使用方会拒绝错误版本、依赖缺失、ZIP 摘要失配和上级工作区覆盖，并确认失败后不会留下旧的通过报告。
 
