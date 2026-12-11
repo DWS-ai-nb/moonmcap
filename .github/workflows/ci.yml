@@ -97,6 +97,9 @@ jobs:
       - name: Verify disk-backed streaming transformations
         if: matrix.target == 'js'
         run: python tools/transform_stream_workflows.py
+      - name: Check 17 MiB attachment clipping, bounded I/O and CRC rejection
+        if: matrix.target == 'js'
+        run: python tools/large_clip_interop.py
       - name: Verify cross-file dataset queries
         if: matrix.target == 'js'
         run: python tools/dataset_workflows.py
@@ -270,6 +273,7 @@ jobs:
             _interop/external/report.json
             _interop/blocks/report.json
             _interop/transform-stream/report.json
+            _interop/large-clip/report.json
             _interop/dataset/report.json
             _interop/sidecar/report.json
             _interop/disk-index/report.json
