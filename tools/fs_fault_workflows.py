@@ -49,12 +49,14 @@ def main():
     marker = work / "unrelated.txt"
     marker.write_bytes(b"owned by another request")
     rows = []
-    for kind in ("atomic", "stream"):
+    # slice is now a staged streaming writer. Use a separate, whole-buffer
+    # transform to exercise write_atomic_new and its writeFileSync failures.
+    for kind in ("atomic", "slice", "stream"):
 
         def command(target):
             return (
-                ["slice", str(source), "--output", str(target)]
-                if kind == "atomic"
+                ["transform" if kind == "atomic" else "slice", str(source), "--output", str(target)]
+                if kind in ("atomic", "slice")
                 else [
                     "query",
                     str(source),

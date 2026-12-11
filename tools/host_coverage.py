@@ -29,6 +29,7 @@ WORKFLOWS = ["fs_fault_workflows", "http_workflows", "worker_workflows", "cached
 
 
 def main():
+    (ROOT / "_interop/host-coverage/report.json").unlink(missing_ok=True)
     work = ROOT / "_interop/host-coverage" / uuid.uuid4().hex
     raw = work / "v8"
     raw.mkdir(parents=True)
@@ -86,7 +87,8 @@ def main():
                     relative = (digest, item["startOffset"] - start, item["endOffset"] - start)
                     row["positive_ranges" if item["count"] else "zero_observations"].add(relative)
     required = {"atomic_bytes", "publish_stage", "recording_host", "artifact_host", "http_range", "worker_open", "cache_open"}
-    assert all(results[name]["observed_function_calls"] > 0 for name in required), "required host bridge was not exercised"
+    missing = sorted(name for name in required if not results[name]["observed_function_calls"])
+    assert not missing, "required host bridges were not exercised: " + ", ".join(missing)
     rows = []
     for name, result in results.items():
         rows.append({"bridge": name, "executed": result["observed_function_calls"] > 0,
