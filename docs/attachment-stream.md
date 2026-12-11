@@ -78,6 +78,10 @@ node tools/attachment_wasm.mjs capture.mcap list
 node tools/attachment_wasm.mjs capture.mcap extract RECORD_OFFSET new.bin
 ```
 
+附件提取与流式写入在每次来源回调返回后都会复查取消状态。若来源在读取最后一个窗口时取消，该窗口不会继续写给下游。先前已经写出的窗口不能撤回，库调用方应丢弃未完成的输出。
+
+Wasm 宿主只清理自己成功创建且身份匹配的暂存文件。若暂存文件被替换或长度改变，拒绝发布。若目标已经链接成功而清理失败，错误包含 `output published`，应先检查目标内容，不应直接重试。运行 `node tools/wasm_attachment_contracts.mjs` 可以复核短写、零写、文件描述符复用和已有目标保护。
+
 Wasm 文件入口在 Node 中加载真实编译产物，范围读取、输出提交及文件稳定性检查由宿主提供。复核脚本实际提取约 64 MiB 附件，并与参考 SHA-256 比较。支持范围和统计也写入 [本期申报说明](contest-proposal.md)。
 
 ## 在其他 MoonBit 项目中引用本期源码

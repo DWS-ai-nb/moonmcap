@@ -1,5 +1,5 @@
 import {
-  closeSync, fstatSync, fsyncSync, linkSync, openSync, readSync, unlinkSync, writeSync,
+  closeSync, fstatSync, fsyncSync, linkSync, lstatSync, openSync, readSync, unlinkSync, writeSync,
 } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, basename, resolve } from 'node:path';
@@ -41,38 +41,65 @@ function writeAll(fd, bytes) {
 }
 
 export async function attachmentRequest(path, request, { destination, build = false } = {}) {
-  if ((request.operation === 'extract') !== (destination !== undefined)) {
-    throw new Error('extraction requires a destination path');
+  let input = Buffer.from(JSON.stringify(request), 'utf8');
+  if (input.length > 65536) throw new Error('request exceeds 64 KiB');
+  // Check what Wasm actually receives, including custom JSON serialization.
+  const operation = JSON.parse(input.toString('utf8'))?.operation;
+  const target = destination === undefined ? undefined : resolve(destination);
+  const source = resolve(path);
+  if ((operation === 'extract') !== (target !== undefined)) {
+    throw new Error('only extraction accepts and requires a destination path');
   }
   if (build) {
-    execFileSync('moon', ['build', 'cmd/attachmentwasm', '--target', 'wasm', '--release', '--deny-warn'], {
+    execFileSync(process.env.MOON || 'moon', ['build', 'cmd/attachmentwasm', '--target', 'wasm', '--release', '--deny-warn'], {
       cwd: root, stdio: ['ignore', 'ignore', 'pipe'],
     });
     module = undefined;
   }
   module ??= readFile(artifact).then(bytes => WebAssembly.compile(bytes));
-  let input = Buffer.from(JSON.stringify(request), 'utf8');
-  if (input.length > 65536) throw new Error('request exceeds 64 KiB');
+  const compiled = await module.catch(error => {
+    module = undefined;
+    throw error;
+  });
   let output = Buffer.alloc(0);
   let sourceFd;
   let outputFd;
-  let stage;
+  let stage, owner;
+  let published = false;
   let failure;
+  const closeSource = () => {
+    const fd = sourceFd;
+    sourceFd = undefined;
+    if (fd !== undefined) closeSync(fd);
+  };
+  const closeOutput = () => {
+    // A failed close can already have released this descriptor number.
+    const fd = outputFd;
+    outputFd = undefined;
+    if (fd !== undefined) closeSync(fd);
+  };
+  const ownedStage = () => {
+    const now = lstatSync(stage, {bigint: true});
+    if (!now.isFile() || now.dev !== owner.dev || now.ino !== owner.ino) {
+      throw new Error('staging output changed');
+    }
+    return now;
+  };
   const capture = (action, fallback) => {
     if (failure) return fallback;
     try { return action(); }
     catch (error) { failure = error; return fallback; }
   };
   try {
-    sourceFd = openSync(path, 'r');
+    sourceFd = openSync(source, 'r');
     const before = signature(sourceFd);
     const size = fstatSync(sourceFd, { bigint: true }).size;
-    if (destination !== undefined) {
-      const target = resolve(destination);
+    if (target !== undefined) {
       stage = resolve(dirname(target), '.' + basename(target) + '.' + randomUUID() + '.part');
       outputFd = openSync(stage, 'wx');
+      owner = fstatSync(outputFd, {bigint: true});
     }
-    const instance = await WebAssembly.instantiate(await module, {
+    const instance = await WebAssembly.instantiate(compiled, {
       attachment_host: {
         load_range(offset, count) {
           return capture(() => {
@@ -105,23 +132,35 @@ export async function attachmentRequest(path, request, { destination, build = fa
     if (failure) throw failure;
     if (before !== signature(sourceFd)) throw new Error('source changed during operation');
     const result = JSON.parse(output.toString('utf8'));
+    closeSource();
     if (result.status === 'ok' && outputFd !== undefined) {
       fsyncSync(outputFd);
-      closeSync(outputFd);
-      outputFd = undefined;
-      linkSync(stage, resolve(destination));
+      closeOutput();
+      const staged = ownedStage();
+      if (staged.size.toString() !== result.written_bytes) {
+        throw new Error('staging output length changed');
+      }
+      linkSync(stage, target);
+      published = true;
     }
     return result;
   } finally {
     try {
-      if (sourceFd !== undefined) closeSync(sourceFd);
+      closeSource();
     } finally {
       try {
-        if (outputFd !== undefined) closeSync(outputFd);
+        closeOutput();
       } finally {
-        if (stage !== undefined) {
-          try { unlinkSync(stage); }
-          catch (error) { if (error.code !== 'ENOENT') throw error; }
+        if (owner !== undefined) {
+          try {
+            ownedStage();
+            unlinkSync(stage);
+          } catch (error) {
+            if (error.code !== 'ENOENT') {
+              if (published) throw new Error('output published; staging cleanup: ' + error.message, {cause:error});
+              throw error;
+            }
+          }
         }
       }
     }
@@ -130,7 +169,7 @@ export async function attachmentRequest(path, request, { destination, build = fa
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [path, operation, ...args] = process.argv.slice(2);
-  if (!path || operation === '--help') {
+  if (!path || path === '--help' || operation === '--help') {
     console.log('Usage: node tools/attachment_wasm.mjs FILE list|verify|query|extract|range [ARGS]');
     process.exitCode = path ? 0 : 2;
   } else {
