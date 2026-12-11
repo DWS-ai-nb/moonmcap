@@ -348,6 +348,7 @@ async fn AsyncAttachmentRef::transfer(
       (checksum_at - position).to_int()
     }
     let bytes = self.source.read_exact(position, length)
+    attachment_checkpoint(cancelled)
     if checksum != 0U {
       crc = @mcap.crc32_extend(crc, bytes)
     }

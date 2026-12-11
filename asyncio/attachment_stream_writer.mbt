@@ -81,6 +81,7 @@ pub async fn AsyncWriter::add_attachment_from(
           (source.size - offset).to_int()
         }
         let bytes = source.read_exact(offset, length)
+        attachment_checkpoint(cancelled)
         session.write(bytes)
         self.drain()
         offset += length.to_uint64()

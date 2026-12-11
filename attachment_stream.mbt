@@ -127,7 +127,10 @@ fn ReadSource::visit_span_bytes(
     } else {
       (end - offset).to_int()
     }
-    consume(self.read_exact(offset, length))
+    let bytes = self.read_exact(offset, length)
+    // A source callback may cancel the operation while returning the window.
+    check_range_cancel(cancelled)
+    consume(bytes)
     offset += length.to_uint64()
   }
 }
@@ -215,7 +218,10 @@ pub fn RangeReader::visit_attachments(
         return true
       }
       let (attachment, _) = self.source.parse_attachment(span, self.limits)
-      visitor(attachment)
+      check_range_cancel(cancelled)
+      let keep_going = visitor(attachment)
+      check_range_cancel(cancelled)
+      keep_going
     },
     cancelled,
   )
