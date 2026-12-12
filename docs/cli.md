@@ -54,7 +54,7 @@ node _build/js/debug/build/cmd/mcap/mcap.js inspect imu-window.mcap
 
 `slice` 在这个样例中选中 5 条消息，共 21135 字节原始消息载荷。还保留 1 个附件和 1 条元数据。源附件 `calibration.json` 的记录时间为 2 纳秒，落在消息窗口之外，仍应出现在目录中。
 
-**怎样读报告。** `slice` 标准输出中的 `library` 来自源文件 Header，此处为 `official-python-mcap/1.3.0-reference`。新文件保留源 `profile`，Header 的 `library` 由当前写入器生成，在此版本为 `moonmcap/0.18.0`。使用 `inspect` 查看这个小样例的输出头即可区分。报告里的消息、声明、附件、元数据计数和各话题的首末时间按选中结果统计。
+**怎样读报告。** `slice` 标准输出中的 `library` 来自源文件 Header，此处为 `official-python-mcap/1.3.0-reference`。新文件保留源 `profile`，Header 的 `library` 由当前写入器生成，在此版本为 `moonmcap/0.18.1`。使用 `inspect` 查看这个小样例的输出头即可区分。报告里的消息、声明、附件、元数据计数和各话题的首末时间按选中结果统计。
 
 **消息、声明和附件顺序。** `slice` 对消息按 `log_time` 升序排列，相同时间按物理顺序排列。`--descending` 同时反转时间和等时顺序，再应用 `--offset` 和 `--limit`。保留被选消息引用的 Channel 和 Schema，沿用原 ID，分别按源数据区的声明顺序输出。`topics` 列表按通道列出，同名话题可有多个通道。所有附件和元数据在消息之后写入，保留它们彼此之间的原始交错顺序。即使没有消息命中，`slice` 仍保留这些辅助记录。
 

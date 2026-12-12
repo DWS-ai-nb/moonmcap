@@ -33,7 +33,7 @@ node _build/js/debug/build/cmd/mcap/mcap.js validate-range examples/files/zstd-s
 
 ## 在其他项目中使用
 
-本分支的流式裁剪、无索引回放、分片恢复和事件合并接口位于 [DWS-ai-nb/moonmcap](https://mooncakes.io/docs/DWS-ai-nb/moonmcap) 0.18.0。使用上游 `LilaLola67/moonmcap@0.17.5` 的项目需要同时更新依赖坐标和导入路径，可继续使用原来的包别名。离线开发可按[本地工作区说明](docs/attachment-stream.md#在其他-moonbit-项目中引用本期源码)接入。
+本分支的流式裁剪、无索引回放、分片恢复和事件合并接口位于 [DWS-ai-nb/moonmcap](https://mooncakes.io/docs/DWS-ai-nb/moonmcap) 0.18.1。使用上游 `LilaLola67/moonmcap@0.17.5` 的项目需要同时更新依赖坐标和导入路径，可继续使用原来的包别名。离线开发可按[本地工作区说明](docs/attachment-stream.md#在其他-moonbit-项目中引用本期源码)接入。
 
 在已有 MoonBit 项目的根目录执行下面的安装命令。从空目录开始时先创建 `moon.mod`。
 
@@ -43,7 +43,7 @@ version = "0.0.1"
 ```
 
 ```sh
-moon add DWS-ai-nb/moonmcap@0.18.0
+moon add DWS-ai-nb/moonmcap@0.18.1
 ```
 
 使用方的 `moon.pkg`：

@@ -1,6 +1,6 @@
 # 发行包与复现
 
-当前维护分支使用独立坐标 `DWS-ai-nb/moonmcap@0.18.0`，保留 [上游](https://github.com/LilaLola67/moonmcap) MIT 与第三方许可。十一月历史交付仍见 [原始说明](acceptance-november.md)。以下两种结果分别记录。缺少线上报告时，不能从本地结果推断 Mooncakes 发布成功。
+当前维护分支使用独立坐标 `DWS-ai-nb/moonmcap@0.18.1`，保留 [上游](https://github.com/LilaLola67/moonmcap) MIT 与第三方许可。十一月历史交付仍见 [原始说明](acceptance-november.md)。以下两种结果分别记录。缺少线上报告时，不能从本地结果推断 Mooncakes 发布成功。
 
 ## 本地压缩包
 
@@ -24,10 +24,16 @@ python tools/clip_install_contracts.py
 
 ```sh
 python tools/verify_clip_install.py --registry
-python tools/install_smoke.py --version 0.18.0
+python tools/install_smoke.py --version 0.18.1
 ```
 
 第一条命令从空的临时 MOON_HOME 开始，核对公开版本状态和归档 SHA-256，在无 `moon.work` 的新目录声明精确版本，刷新注册表、解析依赖、核对实际安装的模块名和版本，再运行同一组 JS / Wasm 测试。结果单独写入 `_interop/clip-install/registry.json`。第二条覆盖宿主适配器等既有能力。若依赖缺失、版本偏移、编译失败或数据不一致，验证会失败。命令均不上传包。
+
+## 对照公开包、提交与测试记录
+
+在干净检出目录运行 `python tools/verify.py --profile release --version 0.18.1 --commit FULL_SHA`，将 `FULL_SHA` 换成该版本的完整提交号。核验会下载公开归档，逐文件核对 Git 内容和许可，检查源码测试、两个独立使用方和在线文档。查看 `_interop/release/report.json` 可以找到测试链接、触发方式、分支和执行者。
+
+只接受本仓库同一提交的 `.github/workflows/ci.yml`。优先检查最新的推送测试。如果该提交没有推送测试记录，才检查仓库所有者在 `main` 手动触发的最新一次测试。两条路径都要求八项必需任务成功，包括两种工具链、JS 和 Wasm，以及 Linux、Windows、macOS 的宿主验证。测试仍在运行、失败或记录不完整时，核验会停止。
 
 ## GitHub Release
 

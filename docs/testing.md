@@ -18,7 +18,7 @@ Node.js 22.3+；CI 的参考工具使用 Python 3.12，依赖版本写在工作�
 | 同名附件、非整块尾部和空附件 | python tools/clip_boundaries.py | 含无 CRC 输入、超过 JS 安全整数的时刻及已存在输出的保护 |
 | 事件配置与稳定排序 | python tools/incident_clip_contracts.py 和 python tools/clip_order_interop.py | 100,001 条消息、高密度同时间戳、事件批次与预算冲突 |
 | 本地包可用 | `python tools/verify_clip_install.py` | 用临时离线索引执行 moon add，逐文件比对 ZIP，在 JS / Wasm 验证 17 MiB 载荷 |
-| 发布后验证 | `python tools/verify_clip_install.py --registry` 与 `python tools/install_smoke.py --version 0.18.0` | 新使用者目录从 Mooncakes 安装，无源码路径覆盖，并编译使用方自己的 worker |
+| 发布后验证 | `python tools/verify_clip_install.py --registry` 与 `python tools/install_smoke.py --version 0.18.1` | 新使用者目录从 Mooncakes 安装，无源码路径覆盖，并编译使用方自己的 worker |
 | 公开采集数据 | `python tools/corpus_workflows.py --public` | 固定大小和 SHA-256 的公开文件；网络或指纹失败不能算通过 |
 
 常规 CI 执行检查、构建、单元测试、离线互操作与故障工作流，并保存 JSON 报告。

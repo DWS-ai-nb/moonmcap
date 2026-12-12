@@ -1,6 +1,6 @@
 # MCAP 0 compatibility
 
-MoonMCAP **0.18.0** targets MCAP major version **0**, identified by the `MCAP0`
+MoonMCAP **0.18.1** targets MCAP major version **0**, identified by the `MCAP0`
 magic bytes. The official Python `mcap==1.3.0` package is the interoperability
 reference; this is a package version, not an MCAP format version.
 
@@ -126,7 +126,7 @@ attachments and metadata, with separate limits for declarations, input chunks an
 [Independent recovery](block-recovery.md) requires CRC-checked summary indexes and individual
 chunks and explicitly reports partial extraction; prefix recovery remains unchanged.
 The upstream module is `LilaLola67/moonmcap@0.17.5`. This fork uses
-`DWS-ai-nb/moonmcap@0.18.0`. See [distribution checks](distribution.md) for the distinction between local and registry verification.
+`DWS-ai-nb/moonmcap@0.18.1`. See [distribution checks](distribution.md) for the distinction between local and registry verification.
 
 Sources: [MCAP specification](https://mcap.dev/spec),
 [compression registry](https://mcap.dev/spec/registry),

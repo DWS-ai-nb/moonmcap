@@ -510,6 +510,21 @@
   "release": [
     [
       "python",
+      "tools/release_ci_test.py"
+    ],
+    [
+      "moon",
+      "update"
+    ],
+    [
+      "moon",
+      "check",
+      "--target",
+      "js",
+      "--deny-warn"
+    ],
+    [
+      "python",
       "tools/release_verify.py",
       "--version",
       "{version}",
@@ -691,6 +706,10 @@
     [
       "python",
       "tools/reel_interop.py"
+    ],
+    [
+      "python",
+      "tools/release_ci_test.py"
     ]
   ]
 }

@@ -33,6 +33,35 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT).decode().strip()
 
 
+def select_source_ci(runs, commit):
+    """Require this repository's own CI. Never let a dispatch mask a push."""
+    same_source = [
+        run for run in runs
+        if run.get("name") == "check-build-test"
+        and run.get("path") == ".github/workflows/ci.yml"
+        and run.get("head_sha") == commit
+        and all(
+            (run.get(key) or {}).get("full_name") == MODULE
+            for key in ("repository", "head_repository")
+        )
+    ]
+    candidates = [run for run in same_source if run.get("event") == "push"]
+    if not candidates:
+        candidates = [
+            run for run in same_source
+            if run.get("event") == "workflow_dispatch"
+            and run.get("head_branch") == "main"
+            and (run.get("actor") or {}).get("login") == MODULE.split("/")[0]
+        ]
+    assert candidates, "no source CI for exact commit"
+    # Select before testing the conclusion, so an older green run cannot hide a failure.
+    selected = max(candidates, key=lambda run: run["id"])
+    assert selected["status"] == "completed" and selected["conclusion"] == "success", (
+        "source CI incomplete or failed"
+    )
+    return selected
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True)
@@ -100,21 +129,18 @@ def main():
                 b"blob " + str(len(data)).encode() + b"\0" + data
             ).hexdigest()
             assert digest == tree[name], "archive differs from commit: " + name
-    runs = json.loads(
+    page = json.loads(
         fetch(API + "/actions/runs?head_sha=" + args.commit + "&per_page=100")
-    )["workflow_runs"]
-    candidates = [
-        r for r in runs if r["name"] == "check-build-test" and r["event"] == "push"
-    ]
-    assert candidates, "no source CI for exact commit"
-    run = max(candidates, key=lambda r: r["id"])
-    assert run["head_sha"] == args.commit and run["conclusion"] == "success", (
-        "source CI incomplete or failed"
     )
-    jobs = json.loads(fetch(API + f"/actions/runs/{run['id']}/jobs?per_page=100"))[
-        "jobs"
-    ]
-    assert jobs and all(j["conclusion"] in ("success", "skipped") for j in jobs)
+    assert page["total_count"] == len(page["workflow_runs"]), "incomplete CI history"
+    run = select_source_ci(page["workflow_runs"], args.commit)
+    result = json.loads(fetch(API + f"/actions/runs/{run['id']}/jobs?per_page=100"))
+    jobs = result["jobs"]
+    assert result["total_count"] == len(jobs), "incomplete job history"
+    assert jobs and all(
+        j["head_sha"] == args.commit and j["run_id"] == run["id"]
+        and j["conclusion"] in ("success", "skipped") for j in jobs
+    ), "wrong commit, mismatched run or unsuccessful job"
     required = {
         "core (js)",
         "core (wasm)",
@@ -173,6 +199,9 @@ def main():
         "package_members": len(names),
         "all_archive_members_match_commit": True,
         "source_ci": run["html_url"],
+        "source_ci_event": run["event"],
+        "source_ci_branch": run["head_branch"],
+        "source_ci_actor": run["actor"]["login"],
         "jobs": [{"name": j["name"], "conclusion": j["conclusion"]} for j in jobs],
         "installed": installed,
         "hosted_latest_docs": {"url": docs_url, "version_present": True},

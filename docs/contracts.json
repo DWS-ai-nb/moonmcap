@@ -105,6 +105,7 @@
       "failure": "Wrong version/checksum/CI status or missing result prevents successful release verification",
       "source": "tools/release_verify.py",
       "tests": [
+        "tools/release_ci_test.py",
         "tools/install_smoke.py",
         "tools/verify_clip_install.py"
       ]

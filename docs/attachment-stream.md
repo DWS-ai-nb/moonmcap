@@ -99,7 +99,7 @@ name = "example/attachment-consumer"
 version = "0.0.1"
 
 import {
-  "DWS-ai-nb/moonmcap@0.18.0",
+  "DWS-ai-nb/moonmcap@0.18.1",
 }
 ```
 
