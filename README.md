@@ -8,7 +8,7 @@ MoonMCAP 用 MoonBit 读取机器人和传感器日志，按主题、纳秒时�
 
 **复现大附件裁剪**　运行 `python tools/large_clip_interop.py`。脚本用独立的 Python MCAP 实现生成带索引和无索引的录制，分别检验 `slice`、`stream-transform` 和 `incident clip`。17 MiB 附件按 64 KiB 窗口传输，原有普通记录大小限制保持不变。依赖、预期摘要及失败样例见 [测试步骤](docs/december-clipping.md#复现步骤)。
 
-在干净的 Git 检出目录运行 `python tools/verify.py --profile clipping`，可复测裁剪、错误处理、[归档来源](docs/distribution-provenance.md)及[离线独立安装](docs/distribution.md)。公开安装须在相应版本发布后单独核对。
+在干净的 Git 检出目录运行 `python tools/verify.py --profile clipping`，可复测裁剪、错误处理、[归档来源](docs/distribution-provenance.md)及[离线独立安装](docs/distribution.md)。要从 Mooncakes 重装并复测 17 MiB 附件，请运行 `python tools/verify_clip_install.py --registry`。
 
 从 [首次使用](docs/quickstart.md) 开始，选择入口前阅读 [支持范围](docs/scope.md)。完整索引见 [文档导航](docs/README.md)，异常处理见 [排错说明](docs/troubleshooting.md)。
 
@@ -33,9 +33,9 @@ node _build/js/debug/build/cmd/mcap/mcap.js validate-range examples/files/zstd-s
 
 ## 在其他项目中使用
 
-本分支的候选模块为 `DWS-ai-nb/moonmcap@0.18.0`。上游 `LilaLola67/moonmcap@0.17.5` 没有本分支的裁剪接口。尚未确认公开发布时，请按 [本地工作区说明](docs/attachment-stream.md#在其他-moonbit-项目中引用本期源码) 引用，或运行 `python tools/verify_clip_install.py` 从实际打包的 ZIP 自测。
+本分支的流式裁剪、无索引回放、分片恢复和事件合并接口位于 [DWS-ai-nb/moonmcap](https://mooncakes.io/docs/DWS-ai-nb/moonmcap) 0.18.0。使用上游 `LilaLola67/moonmcap@0.17.5` 的项目需要同时更新依赖坐标和导入路径，可继续使用原来的包别名。离线开发可按[本地工作区说明](docs/attachment-stream.md#在其他-moonbit-项目中引用本期源码)接入。
 
-以下命令用于版本在 Mooncakes 可用后安装。从空目录开始时先创建 `moon.mod`。
+在已有 MoonBit 项目的根目录执行下面的安装命令。从空目录开始时先创建 `moon.mod`。
 
 ```text
 name = "example/use-mcap"
@@ -117,7 +117,7 @@ python tools/quickstart_smoke.py
 
 历史验证记录保留在 [验证报告](examples/validation/release-0.16.10.json) 等文件中，版本变化见 [更新记录](CHANGELOG.md) 与 [迁移说明](docs/migration.md)。
 
-发布后用 `python tools/verify_clip_install.py --registry` 单独验证线上版本，检查九个公开接口，并在 JS 和 Wasm 上读回完整附件。[发行核验说明](docs/distribution.md) 列出了本地和在线两条路径。
+在本仓库运行 `python tools/verify_clip_install.py --registry`，脚本会创建空缓存、安装精确版本、核对归档摘要及 41 个公开接口，并在 JS 和 Wasm 上分别执行四组用例。每个目标都要逐块读回完整的 17 MiB 附件。核验结果写入 `_interop/clip-install/registry.json`。宿主和 worker 的独立安装步骤见[发行核验说明](docs/distribution.md)。
 
 ## 开源许可
 
