@@ -1,5 +1,5 @@
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) enum ReplayState {
   ReplayReady
   ReplayRunning
@@ -7,7 +7,7 @@ pub(all) enum ReplayState {
   ReplayDone
   ReplayCancelled
   ReplayFailed
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub(all) enum ReplayPoll {

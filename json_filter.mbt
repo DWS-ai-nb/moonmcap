@@ -1,9 +1,9 @@
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq)
 pub(all) enum JsonInvalidPolicy {
   JsonError
   JsonSkip
-} derive(Eq)
+}
 
 ///|
 enum JsonCondition {

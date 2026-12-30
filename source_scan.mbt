@@ -10,12 +10,12 @@ pub(all) enum SourceScanEvent {
 }
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct MessageLocation {
   offset : UInt64
   span : Int32
   inner : Int32?
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub(all) struct SourceVisitor {

@@ -1,19 +1,19 @@
 ///|
 /// An incremental first pass pins the original header and checksum while
 /// computing independent block hashes. A cancelled pass may continue later.
-pub struct ParcelIndexing {
-  priv attachment : AttachmentRef
-  priv source_id : String
-  priv width : Int32
-  priv count : Int32
-  priv limits : Limits
-  priv expected : UInt32
-  priv hashes : Array[UInt64]
-  priv digest : @checksum.XXH64
-  priv mut scanned : UInt64
-  priv mut crc : UInt32
-  priv mut completed : ParcelSender?
-  priv mut busy : Bool
+struct ParcelIndexing {
+  attachment : AttachmentRef
+  source_id : String
+  width : Int32
+  count : Int32
+  limits : Limits
+  expected : UInt32
+  hashes : Array[UInt64]
+  digest : @checksum.XXH64
+  mut scanned : UInt64
+  mut crc : UInt32
+  mut completed : ParcelSender?
+  mut busy : Bool
 }
 
 ///|
@@ -26,11 +26,11 @@ pub struct ParcelIndexProgress {
 }
 
 ///|
-pub struct ParcelSender {
-  priv attachment : AttachmentRef
-  priv limits : Limits
-  priv descriptor : ParcelManifest
-  priv mut busy : Bool
+struct ParcelSender {
+  attachment : AttachmentRef
+  limits : Limits
+  descriptor : ParcelManifest
+  mut busy : Bool
 }
 
 ///|

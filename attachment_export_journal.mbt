@@ -2,14 +2,14 @@
 /// The caller supplies a stable source identity for every planned entry.
 /// Persisted output ownership and publication atomicity belong to its adapter.
 /// Source bytes must remain immutable, including during output reconciliation.
-pub struct AttachmentExportJournal {
-  priv plan : AttachmentExportPlan
-  priv signature : Bytes
-  priv receipts : Array[AttachmentExportReceipt]
-  priv mut pending : AttachmentExportReceipt?
-  priv budget : Int32
-  priv mut busy : Bool
-  priv mut needs_save : Bool
+struct AttachmentExportJournal {
+  plan : AttachmentExportPlan
+  signature : Bytes
+  receipts : Array[AttachmentExportReceipt]
+  mut pending : AttachmentExportReceipt?
+  budget : Int32
+  mut busy : Bool
+  mut needs_save : Bool
 }
 
 ///|

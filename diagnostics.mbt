@@ -1,5 +1,5 @@
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) enum DiagnosticCode {
   BadEnvelope
   BadRecord
@@ -10,10 +10,10 @@ pub(all) enum DiagnosticCode {
   BadSummary
   TruncatedInput
   LimitExceeded
-} derive(Eq, @debug.Debug)
+}
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct Diagnostic {
   code : DiagnosticCode
   offset : UInt64?
@@ -21,10 +21,10 @@ pub(all) struct Diagnostic {
   message : String
   expected : UInt64?
   actual : UInt64?
-} derive(Eq, @debug.Debug)
+}
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct FileDiagnosis {
   valid : Bool
   data_valid : Bool
@@ -33,7 +33,7 @@ pub(all) struct FileDiagnosis {
   chunks : Int32
   data_end : UInt64?
   issues : Array[Diagnostic]
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 #warnings("-missing_priv")

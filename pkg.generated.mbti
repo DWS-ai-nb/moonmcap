@@ -1,15 +1,16 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "DWS-ai-nb/moonmcap"
 
 import {
   "moonbitlang/core/buffer",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
-pub fn aggregate_external(DatasetCursor, Array[Channel], SortStorage, WriteSink, aggregate? : AggregateOptions, external? : ExternalOptions, cancelled? : () -> Bool) -> Json raise McapError
+pub fn aggregate_external(DatasetCursor, Array[Channel], SortStorage, WriteSink, aggregate? : AggregateOptions, external? : ExternalOptions, cancelled? : () -> Bool) -> @json.Json raise McapError
 
-pub fn aggregate_json(DatasetCursor, Array[Channel], options? : AggregateOptions) -> Json raise McapError
+pub fn aggregate_json(DatasetCursor, Array[Channel], options? : AggregateOptions) -> @json.Json raise McapError
 
 pub fn aggregate_options() -> AggregateOptions
 
@@ -21,13 +22,13 @@ pub fn artifact_batch_storage(() -> Bytes? raise McapError, (Bytes) -> Unit rais
 
 pub fn attachment_export_destination(WriteSink, () -> Unit raise McapError, () -> Unit raise McapError) -> AttachmentExportDestination
 
-pub fn block_recovery_json(BlockRecoveryReport) -> Json
+pub fn block_recovery_json(BlockRecoveryReport) -> @json.Json
 
-pub fn build_disk_sidecar(ReadSource, SortStorage, WriteSink, (ReadSource) -> String raise McapError, identity? : String, page_entries? : Int32, options? : ExternalOptions, cancelled? : () -> Bool) -> Json raise McapError
+pub fn build_disk_sidecar(ReadSource, SortStorage, WriteSink, (ReadSource) -> String raise McapError, identity? : String, page_entries? : Int32, options? : ExternalOptions, cancelled? : () -> Bool) -> @json.Json raise McapError
 
 pub fn build_field_index(ReadSource, Array[String], (ReadSource) -> String raise McapError, String, decoder? : PayloadDecoder, limits? : Limits, max_zones? : Int32, state_bytes? : Int32, cancelled? : () -> Bool) -> FieldIndex raise McapError
 
-pub fn build_paged_field_index(ReadSource, WriteSink, Array[String], (ReadSource) -> String raise McapError, String, page_bytes? : Int32, page_zones? : Int32, bloom? : Bool, limits? : Limits, cancelled? : () -> Bool) -> Json raise McapError
+pub fn build_paged_field_index(ReadSource, WriteSink, Array[String], (ReadSource) -> String raise McapError, String, page_bytes? : Int32, page_zones? : Int32, bloom? : Bool, limits? : Limits, cancelled? : () -> Bool) -> @json.Json raise McapError
 
 pub fn build_query_index(Log) -> QueryIndex raise McapError
 
@@ -41,11 +42,11 @@ pub fn cdr_decoder(String, Bytes, options? : CdrOptions) -> CdrDecoder raise Mca
 
 pub fn cdr_options() -> CdrOptions
 
-pub fn check_match_quality(MessageStream, MessageStream, UInt64, Int32) -> Json raise McapError
+pub fn check_match_quality(MessageStream, MessageStream, UInt64, Int32) -> @json.Json raise McapError
 
-pub fn check_quality(QuerySource, Array[QualityRule], UInt64, UInt64, detail_limit? : Int32, pending_bytes? : Int32, cancelled? : () -> Bool) -> Json raise McapError
+pub fn check_quality(QuerySource, Array[QualityRule], UInt64, UInt64, detail_limit? : Int32, pending_bytes? : Int32, cancelled? : () -> Bool) -> @json.Json raise McapError
 
-pub fn checkpoint_progress(Bytes) -> Json raise McapError
+pub fn checkpoint_progress(Bytes) -> @json.Json raise McapError
 
 pub fn checkpoint_run_ids(Bytes) -> Array[Int32] raise McapError
 
@@ -57,7 +58,7 @@ pub fn codec_worker_handler(input_bytes? : Int32, output_bytes? : Int32, context
 
 pub fn combine_reel_events(ReelTrigger, ArrayView[Array[EventSpan]], cancelled? : () -> Bool) -> ReelDiscovery raise McapError
 
-pub fn compare_payload_schemas(Schema, Schema, issue_limit? : Int32) -> Json raise McapError
+pub fn compare_payload_schemas(Schema, Schema, issue_limit? : Int32) -> @json.Json raise McapError
 
 pub fn compress_payload(Bytes, Compression) -> Bytes
 
@@ -73,7 +74,7 @@ pub fn crc32(Bytes) -> UInt32
 
 pub fn crc32_extend(UInt32, Bytes) -> UInt32
 
-pub fn dataset_message_json(DatasetMessage, Array[Channel]) -> Json
+pub fn dataset_message_json(DatasetMessage, Array[Channel]) -> @json.Json
 
 pub fn decode_attachment(Bytes, limits? : Limits) -> Attachment raise McapError
 
@@ -127,17 +128,17 @@ pub fn detect_events(QuerySource, EventRule, start? : UInt64, end? : UInt64, eve
 
 pub fn diagnose_file(Bytes, limits? : Limits) -> FileDiagnosis
 
-pub fn diagnose_source(ReadSource, limits? : Limits, summary_bytes? : Int32, read_bytes? : Int32, cancelled? : () -> Bool) -> Json raise McapError
+pub fn diagnose_source(ReadSource, limits? : Limits, summary_bytes? : Int32, read_bytes? : Int32, cancelled? : () -> Bool) -> @json.Json raise McapError
 
-pub fn diagnosis_json(FileDiagnosis) -> Json
+pub fn diagnosis_json(FileDiagnosis) -> @json.Json
 
 pub fn diff_options() -> DiffOptions
 
-pub fn diff_sources(ReadSource, ReadSource, options? : DiffOptions) -> Json raise McapError
+pub fn diff_sources(ReadSource, ReadSource, options? : DiffOptions) -> @json.Json raise McapError
 
 pub fn discover_reel(QuerySource, ReelTrigger, pending_bytes? : Int32, cancelled? : () -> Bool) -> ReelDiscovery raise McapError
 
-pub fn edit_payload_json(Json, Array[PayloadEdit]) -> Json raise McapError
+pub fn edit_payload_json(@json.Json, Array[PayloadEdit]) -> @json.Json raise McapError
 
 pub fn empty_log(profile? : String) -> Log
 
@@ -175,7 +176,7 @@ pub fn event_detector(EventRule) -> EventDetector raise McapError
 
 pub fn event_rule(String, String) -> EventRule
 
-pub fn event_span_json(EventSpan) -> Json
+pub fn event_span_json(EventSpan) -> @json.Json
 
 pub fn event_windows(Array[EventSpan], UInt64, UInt64, merge_gap? : UInt64) -> Array[EventWindow] raise McapError
 
@@ -185,7 +186,7 @@ pub fn external_merge(Array[ReadSource], SortStorage, WriteSink, options? : Exte
 
 pub fn external_options() -> ExternalOptions
 
-pub fn external_report_json(ExternalReport) -> Json
+pub fn external_report_json(ExternalReport) -> @json.Json
 
 pub fn extract_context_clip(QuerySource, UInt64, UInt64, topics? : Array[String], context? : Array[ContextRule], message_limit? : Int32, byte_limit? : Int32, pending_bytes? : Int32, cancelled? : () -> Bool) -> ContextClip raise McapError
 
@@ -195,9 +196,9 @@ pub fn frame(Byte, Bytes) -> Bytes raise McapError
 
 pub fn growing_tail(String, (ReadSource) -> String raise McapError, snapshot? : Bytes, limits? : Limits, batch_bytes? : Int32) -> GrowingTail raise McapError
 
-pub fn inspect_json(Log) -> Json raise McapError
+pub fn inspect_json(Log) -> @json.Json raise McapError
 
-pub fn inspect_recording_manifest(Bytes) -> Json raise McapError
+pub fn inspect_recording_manifest(Bytes) -> @json.Json raise McapError
 
 pub fn io_error(String) -> McapError
 
@@ -205,7 +206,7 @@ pub fn join_options() -> JoinOptions
 
 pub fn json_filter(String, select? : Array[String], invalid? : JsonInvalidPolicy, max_bytes? : Int32, max_depth? : Int32) -> JsonFilter raise McapError
 
-pub fn json_query_record(DatasetMessage, Array[Channel], JsonFilter) -> Json raise McapError
+pub fn json_query_record(DatasetMessage, Array[Channel], JsonFilter) -> @json.Json raise McapError
 
 pub fn live_quality(Array[QualityRule], UInt64, lateness? : UInt64, pending_limit? : Int32, snapshot? : Bytes) -> LiveQuality raise McapError
 
@@ -221,7 +222,7 @@ pub fn message_timestamp(Message, SyncClock, max_bytes? : Int32) -> UInt64 raise
 
 pub fn messages_csv(Array[Message], Array[Channel]) -> String
 
-pub fn messages_json(Array[Message], Array[Channel]) -> Json
+pub fn messages_json(Array[Message], Array[Channel]) -> @json.Json
 
 pub fn new_attachment_export_journal(AttachmentExportPlan, (AttachmentIndex) -> String raise McapError, journal_bytes? : Int32) -> AttachmentExportJournal raise McapError
 
@@ -235,7 +236,7 @@ pub fn new_stream_writer(WriteSink, profile? : String, options? : StreamOptions,
 
 pub fn new_write_sink((Bytes) -> Unit raise McapError) -> WriteSink
 
-pub fn normalize_payload(Json, Array[NormalizedField]) -> NormalizedPayload raise McapError
+pub fn normalize_payload(@json.Json, Array[NormalizedField]) -> NormalizedPayload raise McapError
 
 pub fn normalized_field(String, String) -> NormalizedField
 
@@ -263,9 +264,9 @@ pub fn parse_command(Array[String]) -> CommandOptions raise McapError
 
 pub fn parse_decimal(String) -> UInt64 raise McapError
 
-pub fn parse_tf_message(Json, Bool, origin? : Message) -> Array[TfStamped] raise McapError
+pub fn parse_tf_message(@json.Json, Bool, origin? : Message) -> Array[TfStamped] raise McapError
 
-pub fn payload_decoder((Schema?, Channel, Bytes) -> Json raise McapError) -> PayloadDecoder
+pub fn payload_decoder((Schema?, Channel, Bytes) -> @json.Json raise McapError) -> PayloadDecoder
 
 pub fn payload_normalizer(Array[NormalizedField]) -> PayloadNormalizer raise McapError
 
@@ -285,7 +286,7 @@ pub fn query_file(Bytes, Query, limits? : Limits) -> QueryResult raise McapError
 
 pub fn query_source(Log, (Query, Int32) -> MessageStream raise McapError, materialized? : Bool) -> QuerySource raise McapError
 
-pub fn read_diagnostics_json(ReadDiagnostics) -> Json
+pub fn read_diagnostics_json(ReadDiagnostics) -> @json.Json
 
 pub fn read_log(Bytes, limits? : Limits) -> Log raise McapError
 
@@ -301,7 +302,7 @@ pub fn recording_tail(String, snapshot? : Bytes) -> RecordingTail raise McapErro
 
 pub fn recover_blocks(ReadSource, WriteSink, limits? : Limits, options? : StreamOptions, summary_bytes? : Int32, on_block? : (BlockRecoveryEvidence) -> Unit raise McapError) -> BlockRecoveryReport raise McapError
 
-pub fn recover_blocks_detailed(ReadSource, WriteSink, limits? : Limits, options? : StreamOptions, summary_bytes? : Int32, max_ranges? : Int32) -> Json raise McapError
+pub fn recover_blocks_detailed(ReadSource, WriteSink, limits? : Limits, options? : StreamOptions, summary_bytes? : Int32, max_ranges? : Int32) -> @json.Json raise McapError
 
 pub fn recover_prefix(Bytes, limits? : Limits) -> RecoveryReport raise McapError
 
@@ -321,9 +322,9 @@ pub fn replay(QuerySource, query? : Query, rate_numerator? : Int32, rate_denomin
 
 pub fn resample(Array[SyncInput], UInt64, UInt64, UInt64, options? : SyncOptions, cancelled? : () -> Bool) -> SyncStream raise McapError
 
-pub fn resumable_chunk_merge(Array[ReadSource], SortStorage, SortStorage, WriteSink, (ReadSource) -> String raise McapError, (Bytes) -> Unit raise McapError, checkpoint? : Bytes, options? : ExternalOptions, max_parts? : Int32, cancelled? : () -> Bool) -> Json raise McapError
+pub fn resumable_chunk_merge(Array[ReadSource], SortStorage, SortStorage, WriteSink, (ReadSource) -> String raise McapError, (Bytes) -> Unit raise McapError, checkpoint? : Bytes, options? : ExternalOptions, max_parts? : Int32, cancelled? : () -> Bool) -> @json.Json raise McapError
 
-pub fn resumable_chunk_pipeline(Array[ReadSource], SortStorage, WriteSink, (ReadSource) -> String raise McapError, (Bytes) -> Unit raise McapError, checkpoint? : Bytes, options? : ExternalOptions, max_parts? : Int32, cancelled? : () -> Bool) -> Json raise McapError
+pub fn resumable_chunk_pipeline(Array[ReadSource], SortStorage, WriteSink, (ReadSource) -> String raise McapError, (Bytes) -> Unit raise McapError, checkpoint? : Bytes, options? : ExternalOptions, max_parts? : Int32, cancelled? : () -> Bool) -> @json.Json raise McapError
 
 pub fn resumable_merge(Array[ReadSource], SortStorage, WriteSink, (ReadSource) -> String raise McapError, (Bytes) -> Unit raise McapError, checkpoint? : Bytes, options? : ExternalOptions, cancelled? : () -> Bool) -> ExternalReport raise McapError
 
@@ -331,7 +332,7 @@ pub fn resume_attachment_exports(AttachmentExportPlan, (AttachmentIndex) -> Stri
 
 pub fn ros1_decoder(String, Bytes, options? : CdrOptions) -> Ros1Decoder raise McapError
 
-pub fn run_artifact_batch(String, Int32, ArtifactBatchStorage, (Int32, WriteSink) -> Json raise McapError, stop_after? : Int32, cancelled? : () -> Bool) -> Json raise McapError
+pub fn run_artifact_batch(String, Int32, ArtifactBatchStorage, (Int32, WriteSink) -> @json.Json raise McapError, stop_after? : Int32, cancelled? : () -> Bool) -> @json.Json raise McapError
 
 pub fn scan_file(Bytes, limits? : Limits) -> Array[Record] raise McapError
 
@@ -365,11 +366,11 @@ pub fn start_disk_sidecar_audit(ReadSource, ReadSource, IndexVerification, limit
 
 pub fn stats_report(LogStats) -> String
 
-pub fn stream_context_clip(QuerySource, WriteSink, UInt64, UInt64, topics? : Array[String], context? : Array[ContextRule], options? : ClipStreamOptions, auxiliary? : (StreamWriter) -> Unit raise McapError, provenance? : Json, cancelled? : () -> Bool) -> Json raise McapError
+pub fn stream_context_clip(QuerySource, WriteSink, UInt64, UInt64, topics? : Array[String], context? : Array[ContextRule], options? : ClipStreamOptions, auxiliary? : (StreamWriter) -> Unit raise McapError, provenance? : @json.Json, cancelled? : () -> Bool) -> @json.Json raise McapError
 
 pub fn stream_options() -> StreamOptions
 
-pub fn stream_rewrite_payload(ReadSource, WriteSink, Array[PayloadEdit], topics? : Array[String], rewriter? : PayloadRewriter, copy_auxiliary? : Bool, options? : StreamOptions, limits? : Limits, cancelled? : () -> Bool) -> Json raise McapError
+pub fn stream_rewrite_payload(ReadSource, WriteSink, Array[PayloadEdit], topics? : Array[String], rewriter? : PayloadRewriter, copy_auxiliary? : Bool, options? : StreamOptions, limits? : Limits, cancelled? : () -> Bool) -> @json.Json raise McapError
 
 pub fn stream_slice(ReadSource, SortStorage, WriteSink, Query, external? : ExternalOptions, cancelled? : () -> Bool, on_schema? : (Schema) -> Unit, on_channel? : (Channel) -> Unit, on_message? : (Message) -> Unit, on_metadata? : (Metadata) -> Unit, on_attachment? : (AttachmentIndex) -> Unit) -> TransformReport raise McapError
 
@@ -381,7 +382,7 @@ pub fn sync_input(String, MessageStream, clock? : (Message) -> UInt64 raise Mcap
 
 pub fn sync_options() -> SyncOptions
 
-pub fn sync_row_json(SyncRow, payload? : (Message) -> Json raise McapError) -> Json raise McapError
+pub fn sync_row_json(SyncRow, payload? : (Message) -> @json.Json raise McapError) -> @json.Json raise McapError
 
 pub fn synchronize(Array[SyncInput], options? : SyncOptions, cancelled? : () -> Bool) -> SyncStream raise McapError
 
@@ -397,9 +398,9 @@ pub fn tf_identity() -> TfTransform
 
 pub fn tf_inverse(TfTransform) -> TfTransform raise McapError
 
-pub fn tf_stamped_json(TfStamped) -> Json
+pub fn tf_stamped_json(TfStamped) -> @json.Json
 
-pub fn tf_transform_json(TfTransform) -> Json
+pub fn tf_transform_json(TfTransform) -> @json.Json
 
 pub fn tf_tree(sample_limit? : Int32, byte_limit? : Int32) -> TfTree raise McapError
 
@@ -407,11 +408,11 @@ pub fn transform_log(Log, TransformOptions) -> Log raise McapError
 
 pub fn transform_options() -> TransformOptions
 
-pub fn transform_report_json(TransformReport) -> Json
+pub fn transform_report_json(TransformReport) -> @json.Json
 
 pub fn trigger_options() -> TriggerOptions
 
-pub fn trigger_recorder(Log, (Log, Json) -> Unit raise McapError, options? : TriggerOptions) -> TriggerRecorder raise McapError
+pub fn trigger_recorder(Log, (Log, @json.Json) -> Unit raise McapError, options? : TriggerOptions) -> TriggerRecorder raise McapError
 
 pub fn validate_attachment_indexes(Bytes, limits? : Limits) -> Int32 raise McapError
 
@@ -438,9 +439,10 @@ pub fn write_indexed(Log, messages_per_chunk? : Int32, compression? : Compressio
 pub fn write_log(Log, checksums? : Bool, limits? : Limits) -> Bytes raise McapError
 
 // Errors
+#derive(@debug.Debug)
 pub suberror McapError {
   Invalid(String)
-} derive(@debug.Debug)
+}
 pub fn McapError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
@@ -477,13 +479,14 @@ pub struct ArtifactBatchStorage {
 
 type ArtifactReceipt
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Attachment {
   log_time : UInt64
   create_time : UInt64
   name : String
   media_type : String
   data : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn Attachment::equal(Self, Self) -> Bool
 pub fn Attachment::not_equal(Self, Self) -> Bool
 pub fn Attachment::to_repr(Self) -> @debug.Repr
@@ -549,9 +552,7 @@ pub struct AttachmentExportDestination {
   abort : () -> Unit raise McapError
 }
 
-pub struct AttachmentExportJournal {
-  // private fields
-}
+type AttachmentExportJournal
 pub fn AttachmentExportJournal::info(Self) -> AttachmentExportJournalInfo
 pub fn AttachmentExportJournal::receipts(Self) -> Array[AttachmentExportReceipt]
 pub fn AttachmentExportJournal::run(Self, (String, AttachmentIndex) -> AttachmentExportDestination raise McapError, (Bytes) -> Unit raise McapError, max_files? : Int32, cancelled? : () -> Bool) -> AttachmentExportJournalInfo raise McapError
@@ -565,9 +566,7 @@ pub struct AttachmentExportJournalInfo {
   complete : Bool
 }
 
-pub struct AttachmentExportPlan {
-  // private fields
-}
+type AttachmentExportPlan
 pub fn AttachmentExportPlan::export_files(Self, (String, AttachmentIndex) -> AttachmentExportDestination raise McapError, start_index? : Int32, max_files? : Int32, on_published? : (AttachmentExportReceipt) -> Unit raise McapError, cancelled? : () -> Bool) -> AttachmentExportReport raise McapError
 pub fn AttachmentExportPlan::info(Self) -> AttachmentExportPlanInfo
 pub fn AttachmentExportPlan::targets(Self) -> Array[(String, AttachmentIndex)]
@@ -662,6 +661,7 @@ pub fn AttachmentWrite::finish(Self) -> Unit raise McapError
 pub fn AttachmentWrite::remaining(Self) -> UInt64
 pub fn AttachmentWrite::write(Self, Bytes) -> Unit raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct BinaryField {
   path : String
   offset : Int32
@@ -671,7 +671,7 @@ pub(all) struct BinaryField {
   stride : Int32
   little_endian : Bool
   aligned : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn BinaryField::equal(Self, Self) -> Bool
 pub fn BinaryField::not_equal(Self, Self) -> Bool
 pub fn BinaryField::to_repr(Self) -> @debug.Repr
@@ -705,8 +705,8 @@ pub struct CdrDecoder {
   field_count : Int32
   ros1 : Bool
 }
-pub fn CdrDecoder::decode(Self, Bytes) -> Json raise McapError
-pub fn CdrDecoder::encode(Self, Json, little_endian? : Bool) -> Bytes raise McapError
+pub fn CdrDecoder::decode(Self, Bytes) -> @json.Json raise McapError
+pub fn CdrDecoder::encode(Self, @json.Json, little_endian? : Bool) -> Bytes raise McapError
 pub fn CdrDecoder::view(Self, Bytes, selection? : DecodeSelection) -> PayloadView raise McapError
 
 type CdrField
@@ -725,13 +725,14 @@ type CdrProjection
 
 type CdrWire
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Channel {
   id : Int32
   schema_id : Int32
   topic : String
   message_encoding : String
   metadata : Array[(String, String)]
-} derive(Eq, @debug.Debug)
+}
 pub fn Channel::equal(Self, Self) -> Bool
 pub fn Channel::not_equal(Self, Self) -> Bool
 pub fn Channel::to_repr(Self) -> @debug.Repr
@@ -786,9 +787,9 @@ pub struct ClockMap {
   anchors : Array[ClockAnchor]
   extrapolate : Bool
 }
-pub fn ClockMap::json(Self) -> Json
+pub fn ClockMap::json(Self) -> @json.Json
 pub fn ClockMap::map(Self, UInt64) -> UInt64 raise McapError
-pub fn ClockMap::residuals(Self, Array[ClockAnchor]) -> Json raise McapError
+pub fn ClockMap::residuals(Self, Array[ClockAnchor]) -> @json.Json raise McapError
 
 pub(all) struct CommandOptions {
   command : String
@@ -814,11 +815,12 @@ pub(all) struct CommandOptions {
   diff : DiffOptions
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Compression {
   Uncompressed
   Lz4
   Zstd
-} derive(Eq, @debug.Debug)
+}
 pub fn Compression::equal(Self, Self) -> Bool
 pub fn Compression::name(Self) -> String
 pub fn Compression::not_equal(Self, Self) -> Bool
@@ -826,7 +828,7 @@ pub fn Compression::to_repr(Self) -> @debug.Repr
 
 pub(all) struct ContextClip {
   log : Log
-  report : Json
+  report : @json.Json
 }
 
 pub(all) struct ContextRule {
@@ -878,14 +880,16 @@ pub fn DatasetCursor::progress(Self) -> DatasetProgress
 pub fn DatasetCursor::seek(Self, UInt64) -> Unit raise McapError
 pub fn DatasetCursor::write_ndjson(Self, WriteSink) -> Int32 raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct DatasetMessage {
   source_index : Int32
   message : Message
-} derive(Eq, @debug.Debug)
+}
 pub fn DatasetMessage::equal(Self, Self) -> Bool
 pub fn DatasetMessage::not_equal(Self, Self) -> Bool
 pub fn DatasetMessage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct DatasetProgress {
   state : FileCursorState
   sources : Int32
@@ -895,20 +899,22 @@ pub(all) struct DatasetProgress {
   skipped_messages : Int32
   pending_bytes : Int32
   peak_pending_bytes : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn DatasetProgress::equal(Self, Self) -> Bool
 pub fn DatasetProgress::not_equal(Self, Self) -> Bool
 pub fn DatasetProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct DecodeSelection {
   paths : Array[String]
   inline_array_items : Int32
   scan_items : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn DecodeSelection::equal(Self, Self) -> Bool
 pub fn DecodeSelection::not_equal(Self, Self) -> Bool
 pub fn DecodeSelection::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Diagnostic {
   code : DiagnosticCode
   offset : UInt64?
@@ -916,11 +922,12 @@ pub(all) struct Diagnostic {
   message : String
   expected : UInt64?
   actual : UInt64?
-} derive(Eq, @debug.Debug)
+}
 pub fn Diagnostic::equal(Self, Self) -> Bool
 pub fn Diagnostic::not_equal(Self, Self) -> Bool
 pub fn Diagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DiagnosticCode {
   BadEnvelope
   BadRecord
@@ -931,7 +938,7 @@ pub(all) enum DiagnosticCode {
   BadSummary
   TruncatedInput
   LimitExceeded
-} derive(Eq, @debug.Debug)
+}
 pub fn DiagnosticCode::equal(Self, Self) -> Bool
 pub fn DiagnosticCode::name(Self) -> String
 pub fn DiagnosticCode::not_equal(Self, Self) -> Bool
@@ -1025,7 +1032,7 @@ pub struct DiskSidecarReader {
 pub fn DiskSidecarReader::channels(Self) -> Array[Channel]
 pub fn DiskSidecarReader::cursor(Self, Query) -> DiskSidecarCursor raise McapError
 pub fn DiskSidecarReader::declaration_log(Self) -> Log
-pub fn DiskSidecarReader::info(Self) -> Json
+pub fn DiskSidecarReader::info(Self) -> @json.Json
 pub fn DiskSidecarReader::poll_cursor(Self, Query) -> DiskSidecarPollCursor raise McapError
 pub fn DiskSidecarReader::query_source(Self) -> QuerySource raise McapError
 pub fn DiskSidecarReader::validate_entries(Self) -> Unit raise McapError
@@ -1059,12 +1066,13 @@ pub(all) enum EventSignal {
   EventClosed(EventSpan)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct EventSpan {
   start : UInt64
   confirmed : UInt64
   end : UInt64
   closed : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn EventSpan::equal(Self, Self) -> Bool
 pub fn EventSpan::not_equal(Self, Self) -> Bool
 pub fn EventSpan::to_repr(Self) -> @debug.Repr
@@ -1108,7 +1116,7 @@ pub struct FieldIndex {
   paths : Array[String]
   zones : Map[UInt64, FieldZone]
 }
-pub fn FieldIndex::info(Self) -> Json
+pub fn FieldIndex::info(Self) -> @json.Json
 pub fn FieldIndex::location_filter(Self, JsonFilter) -> ((UInt64, Int32) -> Bool raise McapError) raise McapError
 pub fn FieldIndex::to_bytes(Self, max_bytes? : Int32) -> Bytes raise McapError
 
@@ -1122,11 +1130,12 @@ pub fn FieldPage::end_offset(Self) -> UInt64
 pub fn FieldPage::first_offset(Self) -> UInt64
 pub fn FieldPage::may_match(Self, UInt64, Int32, JsonFilter) -> Bool raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct FieldPageLayout {
   header_bytes : Int32
   page_bytes : Int32
   pages : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn FieldPageLayout::equal(Self, Self) -> Bool
 pub fn FieldPageLayout::not_equal(Self, Self) -> Bool
 pub fn FieldPageLayout::to_repr(Self) -> @debug.Repr
@@ -1140,7 +1149,7 @@ pub struct FieldQueryPlan {
   skipped : Int32
   start_bytes : UInt64
 }
-pub fn FieldQueryPlan::info(Self) -> Json
+pub fn FieldQueryPlan::info(Self) -> @json.Json
 pub fn FieldQueryPlan::query_source(Self) -> QuerySource raise McapError
 
 type FieldZone
@@ -1178,16 +1187,18 @@ pub fn FileCursor::skip_chunk(Self) -> Unit raise McapError
 pub fn FileCursor::upcoming_reads(Self, Int32) -> Array[ChunkReadRequest] raise McapError
 pub fn FileCursor::write_ndjson(Self, WriteSink) -> Int32 raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum FileCursorState {
   FileActive
   FileExhausted
   FileCancelled
   FileFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn FileCursorState::equal(Self, Self) -> Bool
 pub fn FileCursorState::not_equal(Self, Self) -> Bool
 pub fn FileCursorState::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct FileDiagnosis {
   valid : Bool
   data_valid : Bool
@@ -1196,7 +1207,7 @@ pub(all) struct FileDiagnosis {
   chunks : Int32
   data_end : UInt64?
   issues : Array[Diagnostic]
-} derive(Eq, @debug.Debug)
+}
 pub fn FileDiagnosis::equal(Self, Self) -> Bool
 pub fn FileDiagnosis::not_equal(Self, Self) -> Bool
 pub fn FileDiagnosis::to_repr(Self) -> @debug.Repr
@@ -1209,6 +1220,7 @@ pub(all) enum FilePoll {
   FileDone
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct FileProgress {
   state : FileCursorState
   candidate_chunks : Int32
@@ -1219,11 +1231,12 @@ pub(all) struct FileProgress {
   pending_bytes : Int32
   peak_pending_bytes : Int32
   used_fallback : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn FileProgress::equal(Self, Self) -> Bool
 pub fn FileProgress::not_equal(Self, Self) -> Bool
 pub fn FileProgress::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct FileStatistics {
   message_count : UInt64
   schema_count : Int32
@@ -1234,16 +1247,17 @@ pub(all) struct FileStatistics {
   start_time : UInt64
   end_time : UInt64
   channel_message_counts : Array[(Int32, UInt64)]
-} derive(Eq, @debug.Debug)
+}
 pub fn FileStatistics::equal(Self, Self) -> Bool
 pub fn FileStatistics::not_equal(Self, Self) -> Bool
 pub fn FileStatistics::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Footer {
   summary_start : UInt64
   summary_offset_start : UInt64
   summary_crc : UInt32
-} derive(Eq, @debug.Debug)
+}
 pub fn Footer::equal(Self, Self) -> Bool
 pub fn Footer::not_equal(Self, Self) -> Bool
 pub fn Footer::to_repr(Self) -> @debug.Repr
@@ -1263,10 +1277,11 @@ pub struct GrowingTail {
 pub fn GrowingTail::poll(Self, ReadSource, units? : Int32) -> LiveBatch raise McapError
 pub fn GrowingTail::snapshot(Self) -> Bytes raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Header {
   profile : String
   library : String
-} derive(Eq, @debug.Debug)
+}
 pub fn Header::equal(Self, Self) -> Bool
 pub fn Header::not_equal(Self, Self) -> Bool
 pub fn Header::to_repr(Self) -> @debug.Repr
@@ -1282,21 +1297,23 @@ pub(all) enum IndexVerification {
   TrustIdentity(String)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum JoinMode {
   JoinAsOf
   JoinNearest
-} derive(Eq, @debug.Debug)
+}
 pub fn JoinMode::equal(Self, Self) -> Bool
 pub fn JoinMode::not_equal(Self, Self) -> Bool
 pub fn JoinMode::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct JoinOptions {
   mode : JoinMode
   tolerance : UInt64
   missing : MissingMatch
   buffer_bytes : Int32
   buffer_messages : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn JoinOptions::equal(Self, Self) -> Bool
 pub fn JoinOptions::not_equal(Self, Self) -> Bool
 pub fn JoinOptions::to_repr(Self) -> @debug.Repr
@@ -1320,23 +1337,25 @@ pub struct JsonFilter {
   depth : Int32
 }
 pub fn JsonFilter::matches(Self, Bytes) -> Bool raise McapError
-pub fn JsonFilter::project(Self, Bytes) -> Json raise McapError
+pub fn JsonFilter::project(Self, Bytes) -> @json.Json raise McapError
 pub fn JsonFilter::required_paths(Self) -> Array[String]
 pub fn JsonFilter::selected_paths(Self) -> Array[String]
 
+#derive(Eq)
 pub(all) enum JsonInvalidPolicy {
   JsonError
   JsonSkip
-} derive(Eq)
+}
 pub fn JsonInvalidPolicy::equal(Self, Self) -> Bool
 pub fn JsonInvalidPolicy::not_equal(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Limits {
   max_record_bytes : Int32
   max_string_bytes : Int32
   max_records : Int32
   max_decompressed_bytes : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn Limits::equal(Self, Self) -> Bool
 pub fn Limits::not_equal(Self, Self) -> Bool
 pub fn Limits::to_repr(Self) -> @debug.Repr
@@ -1344,12 +1363,12 @@ pub fn Limits::to_repr(Self) -> @debug.Repr
 pub(all) struct LiveBatch {
   declarations : Log
   messages : Array[Message]
-  evidence : Json
+  evidence : @json.Json
 }
 
 pub struct LiveQuality {
   states : Array[QualityState]
-  settings : Json
+  settings : @json.Json
   start : UInt64
   lateness : UInt64
   pending_limit : Int32
@@ -1363,11 +1382,12 @@ pub struct LiveQuality {
 pub fn LiveQuality::advance(Self, UInt64) -> Unit raise McapError
 pub fn LiveQuality::feed(Self, String, Message) -> Bool raise McapError
 pub fn LiveQuality::finish(Self, UInt64) -> Unit raise McapError
-pub fn LiveQuality::report(Self) -> Json
+pub fn LiveQuality::report(Self) -> @json.Json
 pub fn LiveQuality::snapshot(Self) -> Bytes raise McapError
 
 type LiveQualityItem
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Log {
   header : Header
   schemas : Array[Schema]
@@ -1375,7 +1395,7 @@ pub(all) struct Log {
   messages : Array[Message]
   metadata : Array[Metadata]
   attachments : Array[Attachment]
-} derive(Eq, @debug.Debug)
+}
 pub fn Log::equal(Self, Self) -> Bool
 pub fn Log::not_equal(Self, Self) -> Bool
 pub fn Log::to_repr(Self) -> @debug.Repr
@@ -1407,13 +1427,14 @@ pub(all) struct LogStats {
 
 type MergeState
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Message {
   channel_id : Int32
   sequence : UInt32
   log_time : UInt64
   publish_time : UInt64
   data : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn Message::equal(Self, Self) -> Bool
 pub fn Message::not_equal(Self, Self) -> Bool
 pub fn Message::to_repr(Self) -> @debug.Repr
@@ -1423,11 +1444,12 @@ pub(all) struct MessageIndex {
   entries : Array[(UInt64, UInt64)]
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct MessageLocation {
   offset : UInt64
   span : Int32
   inner : Int32?
-} derive(Eq, @debug.Debug)
+}
 pub fn MessageLocation::equal(Self, Self) -> Bool
 pub fn MessageLocation::not_equal(Self, Self) -> Bool
 pub fn MessageLocation::to_repr(Self) -> @debug.Repr
@@ -1440,10 +1462,11 @@ pub struct MessageStream {
 pub fn MessageStream::cancel(Self) -> Unit
 pub fn MessageStream::next(Self) -> Message? raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Metadata {
   name : String
   entries : Array[(String, String)]
-} derive(Eq, @debug.Debug)
+}
 pub fn Metadata::equal(Self, Self) -> Bool
 pub fn Metadata::not_equal(Self, Self) -> Bool
 pub fn Metadata::to_repr(Self) -> @debug.Repr
@@ -1454,10 +1477,11 @@ pub(all) struct MetadataIndex {
   name : String
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MissingMatch {
   JoinKeep
   JoinDrop
-} derive(Eq, @debug.Debug)
+}
 pub fn MissingMatch::equal(Self, Self) -> Bool
 pub fn MissingMatch::not_equal(Self, Self) -> Bool
 pub fn MissingMatch::to_repr(Self) -> @debug.Repr
@@ -1474,13 +1498,13 @@ pub(all) enum NormalizedConversion {
 pub(all) struct NormalizedField {
   source : String
   target : String
-  default_value : Json?
+  default_value : @json.Json?
   required : Bool
   conversion : NormalizedConversion
 }
 
 pub(all) struct NormalizedPayload {
-  value : Json
+  value : @json.Json
   defaulted : Array[String]
   missing : Array[String]
 }
@@ -1534,9 +1558,7 @@ pub struct ParcelIndexProgress {
   ready : Bool
 }
 
-pub struct ParcelIndexing {
-  // private fields
-}
+type ParcelIndexing
 pub fn ParcelIndexing::progress(Self) -> ParcelIndexProgress
 pub fn ParcelIndexing::sender(Self) -> ParcelSender raise McapError
 pub fn ParcelIndexing::step(Self, max_blocks? : Int32, cancelled? : () -> Bool) -> ParcelIndexProgress raise McapError
@@ -1635,9 +1657,7 @@ pub struct ParcelScrub {
   progress : ParcelProgress
 }
 
-pub struct ParcelSender {
-  // private fields
-}
+type ParcelSender
 pub fn ParcelSender::dispatch(Self, Bytes, (Int32, Bytes) -> Bool raise McapError, start_ordinal? : Int32, max_runs? : Int32, max_blocks? : Int32, max_bytes? : UInt64, cancelled? : () -> Bool) -> ParcelDispatch raise McapError
 pub fn ParcelSender::manifest(Self) -> ParcelManifest
 pub fn ParcelSender::packet(Self, Int32, cancelled? : () -> Bool) -> Bytes raise McapError
@@ -1660,21 +1680,21 @@ pub struct ParcelWindow {
 }
 
 pub struct PayloadDecoder {
-  decode_payload : (Schema?, Channel, Bytes) -> Json raise McapError
+  decode_payload : (Schema?, Channel, Bytes) -> @json.Json raise McapError
 }
 pub fn PayloadDecoder::decode_message(Self, Message, Log, max_bytes? : Int32) -> Message raise McapError
 pub fn PayloadDecoder::require_filter_fields(Self, JsonFilter) -> Self raise McapError
 
 pub(all) struct PayloadEdit {
   path : String
-  replacement : Json?
+  replacement : @json.Json?
 }
 
 pub struct PayloadNormalizer {
   fields : Array[NormalizedField]
   paths : Array[(Array[String], Array[String])]
 }
-pub fn PayloadNormalizer::normalize(Self, Json) -> NormalizedPayload raise McapError
+pub fn PayloadNormalizer::normalize(Self, @json.Json) -> NormalizedPayload raise McapError
 
 type PayloadOutput
 
@@ -1686,15 +1706,15 @@ pub fn PayloadRewriter::rewrite_message(Self, Message, Log, Array[PayloadEdit]) 
 
 pub struct PayloadView {
   source : Bytes
-  value : Json
+  value : @json.Json
   binary : Map[String, BinaryField]
   visited : Int32
 }
 pub fn PayloadView::binary_fields(Self) -> Array[BinaryField]
-pub fn PayloadView::info(Self) -> Json
-pub fn PayloadView::json(Self) -> Json
+pub fn PayloadView::info(Self) -> @json.Json
+pub fn PayloadView::json(Self) -> @json.Json
 pub fn PayloadView::read_binary(Self, String, Int32, Int32, max_bytes? : Int32) -> Bytes raise McapError
-pub fn PayloadView::read_elements(Self, String, Int32, Int32, max_elements? : Int32) -> Json raise McapError
+pub fn PayloadView::read_elements(Self, String, Int32, Int32, max_elements? : Int32) -> @json.Json raise McapError
 pub fn PayloadView::write_binary(Self, String, WriteSink, block_bytes? : Int32, cancelled? : () -> Bool) -> UInt64 raise McapError
 
 type ProtoCache
@@ -1719,9 +1739,9 @@ pub struct ProtobufDecoder {
   options : ProtobufOptions
   field_count : Array[Int32]
 }
-pub fn ProtobufDecoder::decode(Self, String, Bytes) -> Json raise McapError
-pub fn ProtobufDecoder::decode_selected(Self, String, Bytes, DecodeSelection) -> Json raise McapError
-pub fn ProtobufDecoder::encode(Self, String, Json) -> Bytes raise McapError
+pub fn ProtobufDecoder::decode(Self, String, Bytes) -> @json.Json raise McapError
+pub fn ProtobufDecoder::decode_selected(Self, String, Bytes, DecodeSelection) -> @json.Json raise McapError
+pub fn ProtobufDecoder::encode(Self, String, @json.Json) -> Bytes raise McapError
 pub fn ProtobufDecoder::rewrite(Self, String, Bytes, Array[PayloadEdit]) -> Bytes raise McapError
 
 pub(all) struct ProtobufOptions {
@@ -1771,11 +1791,12 @@ pub fn QueryCursor::next_page(Self, Int32) -> Array[Message] raise McapError
 pub fn QueryCursor::progress(Self) -> QueryProgress
 pub fn QueryCursor::seek(Self, UInt64) -> Unit raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum QueryCursorState {
   Active
   Exhausted
   Cancelled
-} derive(Eq, @debug.Debug)
+}
 pub fn QueryCursorState::equal(Self, Self) -> Bool
 pub fn QueryCursorState::not_equal(Self, Self) -> Bool
 pub fn QueryCursorState::to_repr(Self) -> @debug.Repr
@@ -1796,6 +1817,7 @@ pub fn QueryIndex::cursor(Self, Query) -> QueryCursor raise McapError
 pub fn QueryIndex::query(Self, Query) -> Array[Message] raise McapError
 pub fn QueryIndex::query_source(Self) -> QuerySource raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct QueryProgress {
   state : QueryCursorState
   matching_messages : Int32
@@ -1803,7 +1825,7 @@ pub(all) struct QueryProgress {
   emitted_messages : Int32
   remaining_messages : Int32
   buffered_heads : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn QueryProgress::equal(Self, Self) -> Bool
 pub fn QueryProgress::not_equal(Self, Self) -> Bool
 pub fn QueryProgress::to_repr(Self) -> @debug.Repr
@@ -1855,6 +1877,7 @@ pub fn RangeReader::visit_attachments(Self, (AttachmentRef) -> Bool raise McapEr
 
 type RangeRecord
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ReadDiagnostics {
   read_calls : Int32
   bytes_read : UInt64
@@ -1864,7 +1887,7 @@ pub(all) struct ReadDiagnostics {
   peak_cache_bytes : Int32
   indexed : Bool
   full_validation : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn ReadDiagnostics::equal(Self, Self) -> Bool
 pub fn ReadDiagnostics::not_equal(Self, Self) -> Bool
 pub fn ReadDiagnostics::to_repr(Self) -> @debug.Repr
@@ -1878,23 +1901,26 @@ pub struct ReadSource {
 pub fn ReadSource::read_exact(Self, UInt64, Int32) -> Bytes raise McapError
 pub fn ReadSource::size(Self) -> UInt64
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ReadSpan {
   offset : UInt64
   length : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn ReadSpan::equal(Self, Self) -> Bool
 pub fn ReadSpan::not_equal(Self, Self) -> Bool
 pub fn ReadSpan::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Record {
   opcode : Byte
   offset : Int32
   body : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn Record::equal(Self, Self) -> Bool
 pub fn Record::not_equal(Self, Self) -> Bool
 pub fn Record::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RecordingOptions {
   stream : StreamOptions
   segment_messages : Int32
@@ -1903,17 +1929,17 @@ pub(all) struct RecordingOptions {
   segment_limit : Int32
   sequences : SequencePolicy
   source_identity : String
-} derive(Eq, @debug.Debug)
+}
 pub fn RecordingOptions::equal(Self, Self) -> Bool
 pub fn RecordingOptions::not_equal(Self, Self) -> Bool
 pub fn RecordingOptions::to_repr(Self) -> @debug.Repr
 
 pub struct RecordingSession {
   template : Log
-  config : Json
+  config : @json.Json
   options : RecordingOptions
   storage : RecordingStorage
-  completed : Array[Json]
+  completed : Array[@json.Json]
   mut next_ordinal : Int32
   mut active : Int32?
   mut writer : StreamWriter?
@@ -1929,8 +1955,8 @@ pub struct RecordingSession {
 pub fn RecordingSession::append(Self, Message) -> Unit raise McapError
 pub fn RecordingSession::cancel(Self) -> Unit
 pub fn RecordingSession::committed_messages(Self) -> UInt64
-pub fn RecordingSession::finish(Self) -> Json raise McapError
-pub fn RecordingSession::info(Self) -> Json
+pub fn RecordingSession::finish(Self) -> @json.Json raise McapError
+pub fn RecordingSession::info(Self) -> @json.Json
 
 pub struct RecordingStorage {
   create : (Int32) -> WriteSink raise McapError
@@ -1945,17 +1971,18 @@ pub struct RecordingStorage {
 
 pub struct RecordingTail {
   identity : String
-  mut config : Json?
-  accepted : Array[Json]
+  mut config : @json.Json?
+  accepted : Array[@json.Json]
 }
 pub fn RecordingTail::poll(Self, Bytes, (Int32) -> ReadSource raise McapError, (ReadSource) -> String raise McapError, batch_bytes? : Int32) -> LiveBatch? raise McapError
 pub fn RecordingTail::snapshot(Self) -> Bytes raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RecoveredBlock {
   start : UInt64
   end : UInt64
   messages : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn RecoveredBlock::equal(Self, Self) -> Bool
 pub fn RecoveredBlock::not_equal(Self, Self) -> Bool
 pub fn RecoveredBlock::to_repr(Self) -> @debug.Repr
@@ -2007,7 +2034,7 @@ pub struct ReelDiscovery {
   incomplete : Int32
   coincidences : Array[ReelCoincidence]
 }
-pub fn ReelDiscovery::json(Self) -> Json
+pub fn ReelDiscovery::json(Self) -> @json.Json
 pub fn ReelDiscovery::windows(Self) -> Array[ReelWindow]
 
 pub struct ReelInterval {
@@ -2039,7 +2066,7 @@ pub struct ReelPlan {
   // private fields
 }
 pub fn ReelPlan::assets(Self) -> Array[ReelAssetUse]
-pub fn ReelPlan::describe(Self) -> Json
+pub fn ReelPlan::describe(Self) -> @json.Json
 pub fn ReelPlan::preview(Self, verify_assets? : Bool, cancelled? : () -> Bool) -> ReelReport raise McapError
 pub fn ReelPlan::verify(Self, ReadSource, cancelled? : () -> Bool) -> ReelVerification raise McapError
 pub fn ReelPlan::write(Self, WriteSink, cancelled? : () -> Bool) -> ReelReport raise McapError
@@ -2050,7 +2077,7 @@ pub struct ReelPosition {
   output_time : UInt64
   events : Array[String]
 }
-pub fn ReelPosition::json(Self) -> Json
+pub fn ReelPosition::json(Self) -> @json.Json
 
 pub(all) struct ReelRecipe {
   windows : Array[ReelWindow]
@@ -2073,7 +2100,7 @@ pub struct ReelReport {
   output_bytes : UInt64
   peak_chunk_bytes : Int32
 }
-pub fn ReelReport::json(Self) -> Json
+pub fn ReelReport::json(Self) -> @json.Json
 
 pub struct ReelSection {
   start : UInt64
@@ -2098,7 +2125,7 @@ pub struct ReelTimeline {
   dropped_ns : UInt64
 }
 pub fn ReelTimeline::forward(Self, UInt64) -> ReelPosition?
-pub fn ReelTimeline::json(Self) -> Json
+pub fn ReelTimeline::json(Self) -> @json.Json
 pub fn ReelTimeline::original_ranges(Self, UInt64, UInt64) -> Array[ReelInterval] raise McapError
 pub fn ReelTimeline::reverse(Self, UInt64) -> ReelPosition?
 
@@ -2124,7 +2151,7 @@ pub struct ReelVerification {
   input_payload_windows : UInt64
   output_bytes : UInt64
 }
-pub fn ReelVerification::json(Self) -> Json
+pub fn ReelVerification::json(Self) -> @json.Json
 
 pub(all) struct ReelWindow {
   id : String
@@ -2174,6 +2201,7 @@ pub(all) struct ReplayProgress {
   generation : Int32
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ReplayState {
   ReplayReady
   ReplayRunning
@@ -2181,7 +2209,7 @@ pub(all) enum ReplayState {
   ReplayDone
   ReplayCancelled
   ReplayFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn ReplayState::equal(Self, Self) -> Bool
 pub fn ReplayState::not_equal(Self, Self) -> Bool
 pub fn ReplayState::to_repr(Self) -> @debug.Repr
@@ -2189,8 +2217,8 @@ pub fn ReplayState::to_repr(Self) -> @debug.Repr
 pub struct Ros1Decoder {
   layout : CdrDecoder
 }
-pub fn Ros1Decoder::decode(Self, Bytes) -> Json raise McapError
-pub fn Ros1Decoder::encode(Self, Json) -> Bytes raise McapError
+pub fn Ros1Decoder::decode(Self, Bytes) -> @json.Json raise McapError
+pub fn Ros1Decoder::encode(Self, @json.Json) -> Bytes raise McapError
 pub fn Ros1Decoder::view(Self, Bytes, selection? : DecodeSelection) -> PayloadView raise McapError
 
 type RunHead
@@ -2202,12 +2230,13 @@ pub struct ScanQueryResult {
   channels : Array[Channel]
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Schema {
   id : Int32
   name : String
   encoding : String
   data : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn Schema::equal(Self, Self) -> Bool
 pub fn Schema::not_equal(Self, Self) -> Bool
 pub fn Schema::to_repr(Self) -> @debug.Repr
@@ -2228,9 +2257,7 @@ pub(all) struct SeekJump {
   page : SeekPage
 }
 
-pub struct SeekMap {
-  // private fields
-}
+type SeekMap
 pub fn SeekMap::declaration_log(Self) -> Log
 pub fn SeekMap::encode(Self) -> Bytes
 pub fn SeekMap::stats(Self) -> SeekMapStats
@@ -2293,9 +2320,7 @@ pub(all) struct SeekPlan {
   latest : UInt64?
 }
 
-pub struct SeekPlayer {
-  // private fields
-}
+type SeekPlayer
 pub fn SeekPlayer::jump(Self, UInt64, context_topics? : Array[String], max_age? : UInt64, cancelled? : () -> Bool) -> SeekJump raise McapError
 pub fn SeekPlayer::next(Self, cancelled? : () -> Bool) -> SeekPage? raise McapError
 pub fn SeekPlayer::position(Self) -> SeekPosition
@@ -2324,9 +2349,7 @@ pub(all) struct SeekRequest {
   tracks : Array[String]
 }
 
-pub struct SeekTimeline {
-  // private fields
-}
+type SeekTimeline
 pub fn SeekTimeline::neighbors(Self, UInt64, tolerance? : UInt64, topics? : Array[String], tracks? : Array[String], budget? : SeekBudget, cancelled? : () -> Bool) -> SeekNeighbors raise McapError
 pub fn SeekTimeline::page(Self, SeekRequest, page_size? : Int32, after? : Bytes, budget? : SeekBudget, cancelled? : () -> Bool) -> SeekPage raise McapError
 pub fn SeekTimeline::plan(Self, SeekRequest, after? : Bytes, budget? : SeekBudget, cancelled? : () -> Bool) -> SeekPlan raise McapError
@@ -2347,10 +2370,11 @@ pub(all) struct SeekWarmup {
   stats : SeekReadStats
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SequencePolicy {
   PreserveSequence
   ContinueSequence
-} derive(Eq, @debug.Debug)
+}
 pub fn SequencePolicy::equal(Self, Self) -> Bool
 pub fn SequencePolicy::not_equal(Self, Self) -> Bool
 pub fn SequencePolicy::to_repr(Self) -> @debug.Repr
@@ -2375,7 +2399,7 @@ pub fn SidecarCursor::next(Self) -> Message? raise McapError
 pub fn SidecarCursor::next_page(Self, Int32) -> Array[Message] raise McapError
 pub fn SidecarCursor::pending_bytes(Self) -> Int32
 pub fn SidecarCursor::poll(Self) -> FilePoll raise McapError
-pub fn SidecarCursor::progress(Self) -> Json
+pub fn SidecarCursor::progress(Self) -> @json.Json
 pub fn SidecarCursor::seek(Self, UInt64) -> Unit raise McapError
 pub fn SidecarCursor::write_ndjson(Self, WriteSink) -> Int32 raise McapError
 
@@ -2400,15 +2424,16 @@ pub fn SidecarReader::channels(Self) -> Array[Channel]
 pub fn SidecarReader::clear_cache(Self) -> Unit
 pub fn SidecarReader::cursor(Self, Query) -> SidecarCursor raise McapError
 pub fn SidecarReader::declaration_log(Self) -> Log
-pub fn SidecarReader::info(Self) -> Json
+pub fn SidecarReader::info(Self) -> @json.Json
 pub fn SidecarReader::query_source(Self) -> QuerySource raise McapError
 pub fn SidecarReader::validate_entries(Self) -> Unit raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct SkippedBlock {
   start : UInt64
   end : UInt64
   reason : String
-} derive(Eq, @debug.Debug)
+}
 pub fn SkippedBlock::equal(Self, Self) -> Bool
 pub fn SkippedBlock::not_equal(Self, Self) -> Bool
 pub fn SkippedBlock::to_repr(Self) -> @debug.Repr
@@ -2458,13 +2483,14 @@ pub fn StreamDecoder::finish(Self) -> Unit raise McapError
 pub fn StreamDecoder::new(limits? : Limits, base? : Int32) -> Self raise McapError
 pub fn StreamDecoder::record_count(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) struct StreamOptions {
   compression : Compression
   chunk_bytes : Int32
   chunk_messages : Int32
   chunk_span : UInt64
   summary_bytes : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn StreamOptions::equal(Self, Self) -> Bool
 pub fn StreamOptions::not_equal(Self, Self) -> Bool
 pub fn StreamOptions::to_repr(Self) -> @debug.Repr
@@ -2522,7 +2548,7 @@ pub(all) struct SyncCell {
   before_time : UInt64?
   after_time : UInt64?
   distance : UInt64?
-  interpolated : Json?
+  interpolated : @json.Json?
 }
 
 pub(all) enum SyncClock {
@@ -2542,12 +2568,13 @@ pub struct SyncInput {
 
 type SyncLane
 
+#derive(Eq)
 pub(all) enum SyncMode {
   SyncNearest
   SyncPrevious
   SyncNext
   SyncLinear
-} derive(Eq)
+}
 pub fn SyncMode::equal(Self, Self) -> Bool
 pub fn SyncMode::not_equal(Self, Self) -> Bool
 
@@ -2563,10 +2590,11 @@ pub(all) struct SyncOptions {
   input_messages : UInt64
 }
 
+#derive(Eq)
 pub(all) enum SyncReuse {
   SyncAllowReuse
   SyncConsume
-} derive(Eq)
+}
 pub fn SyncReuse::equal(Self, Self) -> Bool
 pub fn SyncReuse::not_equal(Self, Self) -> Bool
 
@@ -2588,7 +2616,7 @@ pub struct SyncStream {
   mut anchor : TimedSyncMessage?
 }
 pub fn SyncStream::cancel(Self) -> Unit
-pub fn SyncStream::info(Self) -> Json
+pub fn SyncStream::info(Self) -> @json.Json
 pub fn SyncStream::next(Self) -> SyncRow? raise McapError
 
 pub struct TemporalJoinCursor {
@@ -2611,7 +2639,7 @@ pub struct TemporalJoinCursor {
 pub fn TemporalJoinCursor::cancel(Self) -> Unit
 pub fn TemporalJoinCursor::feed_left(Self, Message?) -> Unit raise McapError
 pub fn TemporalJoinCursor::feed_right(Self, Message?) -> Unit raise McapError
-pub fn TemporalJoinCursor::info(Self) -> Json
+pub fn TemporalJoinCursor::info(Self) -> @json.Json
 pub fn TemporalJoinCursor::poll(Self) -> JoinPoll raise McapError
 
 pub struct TemporalJoinStream {
@@ -2621,15 +2649,16 @@ pub struct TemporalJoinStream {
   mut closed : Bool
 }
 pub fn TemporalJoinStream::cancel(Self) -> Unit
-pub fn TemporalJoinStream::info(Self) -> Json
+pub fn TemporalJoinStream::info(Self) -> @json.Json
 pub fn TemporalJoinStream::next(Self) -> TemporalMatch? raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TemporalMatch {
   left : Message
   right : Message?
   distance : UInt64?
   right_is_earlier : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn TemporalMatch::equal(Self, Self) -> Bool
 pub fn TemporalMatch::not_equal(Self, Self) -> Bool
 pub fn TemporalMatch::to_repr(Self) -> @debug.Repr
@@ -2644,12 +2673,13 @@ pub(all) struct TfLookup {
   interpolated : Bool
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TfQuaternion {
   x : Double
   y : Double
   z : Double
   w : Double
-} derive(Eq, @debug.Debug)
+}
 pub fn TfQuaternion::equal(Self, Self) -> Bool
 pub fn TfQuaternion::not_equal(Self, Self) -> Bool
 pub fn TfQuaternion::to_repr(Self) -> @debug.Repr
@@ -2663,10 +2693,11 @@ pub(all) struct TfStamped {
   origin : Message?
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TfTransform {
   translation : TfVector
   rotation : TfQuaternion
-} derive(Eq, @debug.Debug)
+}
 pub fn TfTransform::equal(Self, Self) -> Bool
 pub fn TfTransform::not_equal(Self, Self) -> Bool
 pub fn TfTransform::to_repr(Self) -> @debug.Repr
@@ -2682,11 +2713,12 @@ pub fn TfTree::add(Self, TfStamped) -> Unit raise McapError
 pub fn TfTree::context(Self, Array[String], UInt64, UInt64) -> Array[TfStamped] raise McapError
 pub fn TfTree::lookup(Self, String, String, UInt64, interpolate? : Bool, max_gap? : UInt64) -> TfLookup raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TfVector {
   x : Double
   y : Double
   z : Double
-} derive(Eq, @debug.Debug)
+}
 pub fn TfVector::equal(Self, Self) -> Bool
 pub fn TfVector::not_equal(Self, Self) -> Bool
 pub fn TfVector::to_repr(Self) -> @debug.Repr
@@ -2744,7 +2776,7 @@ pub(all) struct TriggerOptions {
 pub struct TriggerRecorder {
   template : Log
   options : TriggerOptions
-  emit : (Log, Json) -> Unit raise McapError
+  emit : (Log, @json.Json) -> Unit raise McapError
   mut ring : Array[Message?]
   mut head : Int32
   mut buffered_bytes : Int32
@@ -2765,9 +2797,10 @@ pub struct TriggerRecorder {
 pub fn TriggerRecorder::cancel(Self) -> Unit
 pub fn TriggerRecorder::feed(Self, Message) -> Unit raise McapError
 pub fn TriggerRecorder::finish(Self) -> Unit raise McapError
-pub fn TriggerRecorder::progress(Self) -> Json
+pub fn TriggerRecorder::progress(Self) -> @json.Json
 pub fn TriggerRecorder::trigger(Self, String) -> Unit raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct WriteProgress {
   state : WriterState
   bytes_written : UInt64
@@ -2776,7 +2809,7 @@ pub(all) struct WriteProgress {
   buffered_bytes : Int32
   peak_buffered_bytes : Int32
   retained_summary_bytes : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn WriteProgress::equal(Self, Self) -> Bool
 pub fn WriteProgress::not_equal(Self, Self) -> Bool
 pub fn WriteProgress::to_repr(Self) -> @debug.Repr
@@ -2788,12 +2821,13 @@ pub struct WriteSink {
 pub fn WriteSink::position(Self) -> UInt64
 pub fn WriteSink::write(Self, Bytes) -> Unit raise McapError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WriterState {
   WriterOpen
   WriterFinished
   WriterFailed
   WriterCancelled
-} derive(Eq, @debug.Debug)
+}
 pub fn WriterState::equal(Self, Self) -> Bool
 pub fn WriterState::not_equal(Self, Self) -> Bool
 pub fn WriterState::to_repr(Self) -> @debug.Repr

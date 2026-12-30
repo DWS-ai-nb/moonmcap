@@ -12,20 +12,20 @@ pub(all) struct BlockRecoveryEvidence {
 }
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct RecoveredBlock {
   start : UInt64
   end : UInt64
   messages : Int32
-} derive(Eq, @debug.Debug)
+}
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct SkippedBlock {
   start : UInt64
   end : UInt64
   reason : String
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub(all) struct BlockRecoveryReport {

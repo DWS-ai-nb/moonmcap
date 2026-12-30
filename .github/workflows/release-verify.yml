@@ -33,7 +33,7 @@ jobs:
           python-version: '3.12'
       - name: Install fixed supported toolchain
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '0.10.17+d971670cd'
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '1.0.0-rc3+59b6157b9'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - name: Verify release against exact source commit
         env:

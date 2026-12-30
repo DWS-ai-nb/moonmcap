@@ -3,6 +3,7 @@
 
 ///|
 /// LZ4 compression error type.
+#derive(Show)
 #warnings("-deprecated_syntax")
 pub(all) suberror Lz4Error {
   InvalidHeader(String)
@@ -10,10 +11,11 @@ pub(all) suberror Lz4Error {
   ChecksumMismatch(expected~ : UInt32, got~ : UInt32)
   ContentSizeMismatch
   UnexpectedEOF
-} derive(Show)
+}
 
 ///|
 /// Encoder signals — returned by Deflater::encode().
+#derive(Show)
 #warnings("-deprecated_syntax")
 pub(all) enum Encode {
   /// Input consumed. Call encode(Some(more)) or encode(None) to finish.
@@ -24,10 +26,11 @@ pub(all) enum Encode {
   End
   /// Unrecoverable error.
   Error(Lz4Error)
-} derive(Show)
+}
 
 ///|
 /// Decoder signals — returned by Inflater::decode().
+#derive(Show)
 #warnings("-deprecated_syntax")
 pub(all) enum Decode {
   /// Need input. Call src(bytes) then decode() again.
@@ -38,7 +41,7 @@ pub(all) enum Decode {
   End
   /// Unrecoverable format error.
   Error(Lz4Error)
-} derive(Show)
+}
 
 ///|
 /// LZ4 frame magic number.

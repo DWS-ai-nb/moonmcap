@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "DWS-ai-nb/moonmcap/internal/zstd"
 
 // Values
@@ -7,34 +7,37 @@ pub fn compress(Bytes, level? : CompressionLevel, dict? : Bytes) -> Bytes
 pub fn decompress(Bytes, dict? : Bytes) -> Bytes raise ZstdError
 
 // Errors
+#derive(Show)
 pub(all) suberror ZstdError {
   InvalidHeader(String)
   CorruptData(String)
   ChecksumMismatch(expected~ : UInt32, got~ : UInt32)
   WindowTooLarge(String)
   UnexpectedEOF
-} derive(Show)
+}
 pub fn ZstdError::output(Self, &Logger) -> Unit
 pub fn ZstdError::to_string(Self) -> String
 
 // Types and methods
+#derive(Eq, Show)
 pub(all) enum CompressionLevel {
   Fast
   Default
   Best
   Level(Int32)
-} derive(Eq, Show)
+}
 pub fn CompressionLevel::equal(Self, Self) -> Bool
 pub fn CompressionLevel::not_equal(Self, Self) -> Bool
 pub fn CompressionLevel::output(Self, &Logger) -> Unit
 pub fn CompressionLevel::to_string(Self) -> String
 
+#derive(Show)
 pub(all) enum Decode {
   Await
   Data(BytesView)
   End
   Error(ZstdError)
-} derive(Show)
+}
 pub fn Decode::output(Self, &Logger) -> Unit
 pub fn Decode::to_string(Self) -> String
 
@@ -42,12 +45,13 @@ type Deflater
 pub fn Deflater::encode(Self, BytesView?) -> Encode
 pub fn Deflater::new(level? : CompressionLevel, dict? : Bytes) -> Self
 
+#derive(Show)
 pub(all) enum Encode {
   Ok
   Data(BytesView)
   End
   Error(ZstdError)
-} derive(Show)
+}
 pub fn Encode::output(Self, &Logger) -> Unit
 pub fn Encode::to_string(Self) -> String
 

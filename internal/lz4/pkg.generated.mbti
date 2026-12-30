@@ -1,36 +1,39 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "DWS-ai-nb/moonmcap/internal/lz4"
 
 // Values
 pub fn compress(Bytes) -> Bytes
 
 // Errors
+#derive(Show)
 pub(all) suberror Lz4Error {
   InvalidHeader(String)
   CorruptData(String)
   ChecksumMismatch(expected~ : UInt32, got~ : UInt32)
   ContentSizeMismatch
   UnexpectedEOF
-} derive(Show)
+}
 pub fn Lz4Error::output(Self, &Logger) -> Unit
 pub fn Lz4Error::to_string(Self) -> String
 
 // Types and methods
+#derive(Show)
 pub(all) enum Decode {
   Await
   Data(BytesView)
   End
   Error(Lz4Error)
-} derive(Show)
+}
 pub fn Decode::output(Self, &Logger) -> Unit
 pub fn Decode::to_string(Self) -> String
 
+#derive(Show)
 pub(all) enum Encode {
   Ok
   Data(BytesView)
   End
   Error(Lz4Error)
-} derive(Show)
+}
 pub fn Encode::output(Self, &Logger) -> Unit
 pub fn Encode::to_string(Self) -> String
 

@@ -2,16 +2,16 @@
 /// A forward event player keeps a fixed source/filter domain. Seeking changes
 /// only the active lower time bound and commits the new cursor after both
 /// pre-roll and the first event page are ready.
-pub struct SeekPlayer {
-  priv timeline : SeekTimeline
-  priv domain : SeekRequest
-  priv page_size : Int32
-  priv budget : SeekBudget
-  priv mut start : UInt64
-  priv mut after : Bytes?
-  priv mut exhausted : Bool
-  priv mut busy : Bool
-  priv mut delivered : UInt64
+struct SeekPlayer {
+  timeline : SeekTimeline
+  domain : SeekRequest
+  page_size : Int32
+  budget : SeekBudget
+  mut start : UInt64
+  mut after : Bytes?
+  mut exhausted : Bool
+  mut busy : Bool
+  mut delivered : UInt64
 }
 
 ///|

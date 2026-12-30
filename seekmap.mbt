@@ -58,17 +58,17 @@ priv struct SeekBlock {
 ///|
 /// The source and its revision callback must refer to the same immutable
 /// representation. A revision must change when any recording byte changes.
-pub struct SeekMap {
-  priv source : ReadSource
-  priv options : SeekMapOptions
-  priv generation : String
-  priv revision : () -> String raise McapError
-  priv declarations : Log
-  priv names : Map[Int32, String]
-  priv blocks : Array[SeekBlock]
-  priv total : Int32
-  priv attachment_bytes : UInt64
-  priv directory : Bytes
+struct SeekMap {
+  source : ReadSource
+  options : SeekMapOptions
+  generation : String
+  revision : () -> String raise McapError
+  declarations : Log
+  names : Map[Int32, String]
+  blocks : Array[SeekBlock]
+  total : Int32
+  attachment_bytes : UInt64
+  directory : Bytes
 }
 
 ///|

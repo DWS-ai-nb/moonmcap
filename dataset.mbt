@@ -197,14 +197,14 @@ pub fn Dataset::schemas(self : Dataset) -> Array[Schema] {
 }
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct DatasetMessage {
   source_index : Int32
   message : Message
-} derive(Eq, @debug.Debug)
+}
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct DatasetProgress {
   state : FileCursorState
   sources : Int32
@@ -214,7 +214,7 @@ pub(all) struct DatasetProgress {
   skipped_messages : Int32
   pending_bytes : Int32
   peak_pending_bytes : Int32
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub struct DatasetCursor {

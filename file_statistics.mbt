@@ -1,6 +1,6 @@
 ///|
 /// MCAP Statistics record (opcode 0x0b), distinct from timing diagnostics.
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct FileStatistics {
   message_count : UInt64
   schema_count : Int32
@@ -11,7 +11,7 @@ pub(all) struct FileStatistics {
   start_time : UInt64
   end_time : UInt64
   channel_message_counts : Array[(Int32, UInt64)]
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend FileStatistics with Eq::{equal, not_equal}

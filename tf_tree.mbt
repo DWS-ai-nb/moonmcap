@@ -4,28 +4,28 @@ fn tf_finite(value : Double) -> Bool {
 }
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, Debug)
 pub(all) struct TfVector {
   x : Double
   y : Double
   z : Double
-} derive(Eq, Debug)
+}
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, Debug)
 pub(all) struct TfQuaternion {
   x : Double
   y : Double
   z : Double
   w : Double
-} derive(Eq, Debug)
+}
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, Debug)
 pub(all) struct TfTransform {
   translation : TfVector
   rotation : TfQuaternion
-} derive(Eq, Debug)
+}
 
 ///|
 pub(all) struct TfStamped {

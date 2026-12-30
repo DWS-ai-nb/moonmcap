@@ -44,10 +44,10 @@ pub fn SeekTrack::declaration_log(self : SeekTrack) -> Log {
 }
 
 ///|
-pub struct SeekTimeline {
-  priv tracks : Array[SeekTrack]
-  priv identities : Map[String, Int32]
-  priv key : UInt32
+struct SeekTimeline {
+  tracks : Array[SeekTrack]
+  identities : Map[String, Int32]
+  key : UInt32
 }
 
 ///|

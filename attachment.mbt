@@ -1,12 +1,12 @@
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct Attachment {
   log_time : UInt64
   create_time : UInt64
   name : String
   media_type : String
   data : Bytes
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend Attachment with Eq::{equal, not_equal}

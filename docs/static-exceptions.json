@@ -100,39 +100,11 @@
       "reason": "Classify task cancellation by is_being_cancelled across supported async versions; errdefer handles cleanup even when cancellation bypasses catch."
     },
     {
-      "file": "asyncio/writer.mbt",
-      "declaration": "AsyncWriterState",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "d064762035f660426a3efd2cc6533044fe2f7c8cf6cac0184887d884cffb2f59",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "attachment.mbt",
-      "declaration": "Attachment",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "7a223e08ed041708607eb97e81f4cbc604a5969e52937167aa516e77fed045d0",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
       "file": "binary.mbt",
       "declaration": "Cursor",
       "warning": "missing_priv",
       "scope_sha256": "3cf438ebe0942066e362f0f4fcec9330389e5e961a1a3bfda511a5fcf27b8540",
       "reason": "Preserve the opaque type name already present in the published interface; no public constructor or representation is introduced."
-    },
-    {
-      "file": "block_recovery.mbt",
-      "declaration": "RecoveredBlock",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "6104e72cacacdcee52053fc7323846b11bd90b0497e040500b83074fc0bacb06",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "block_recovery.mbt",
-      "declaration": "SkippedBlock",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "a8d51af9e5c4e0c38fe248ff12ff8ed16ff57f1b0a05543438b06bcc7ea39aff",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
     },
     {
       "file": "cdr_decode.mbt",
@@ -163,60 +135,11 @@
       "reason": "Preserve the opaque type name already present in the published interface; no public constructor or representation is introduced."
     },
     {
-      "file": "compression.mbt",
-      "declaration": "Compression",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "bcf00bd5e91425ca2e88d25d326e3bd11689b544a017de223c87b8e0191ec67b",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "dataset.mbt",
-      "declaration": "DatasetMessage",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "0bda55aa4ad9287d14ad207561ef39ec5bf393e3738696a540d49f53c93b8fea",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "dataset.mbt",
-      "declaration": "DatasetProgress",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "37e216e25bcbcb1a8973b4fa0dd7d77eac27e9277ba3bf6e1b8544fd1de6ed9b",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
       "file": "diagnostics.mbt",
       "declaration": "DataInspection",
       "warning": "missing_priv",
       "scope_sha256": "0e437453bcbeefd1880b33e0f3ef159ed2a84d884bef7fb9d8039ceb6ef0a363",
       "reason": "Preserve the opaque type name already present in the published interface; no public constructor or representation is introduced."
-    },
-    {
-      "file": "diagnostics.mbt",
-      "declaration": "Diagnostic",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "9a3524c77d68d5e1591fcf87cac9555042b65a87a35f014643ff3220060c6ed5",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "diagnostics.mbt",
-      "declaration": "DiagnosticCode",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "1d2f7a13ad2f8b2dfa874ada09fc4d5ca3c41a9b789eaa3d6712c45fd085eb53",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "diagnostics.mbt",
-      "declaration": "FileDiagnosis",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "206c1e348f6434bea34bf7381b85801690155efc923f50955eb895399b31a882",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "event_detection.mbt",
-      "declaration": "EventSpan",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "014c434167280962429ae2d114af165ccdac3ed332a278dead674e7e4af20543",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
     },
     {
       "file": "external_ingest.mbt",
@@ -261,52 +184,24 @@
       "reason": "Preserve the opaque type name already present in the published interface; no public constructor or representation is introduced."
     },
     {
-      "file": "file_cursor.mbt",
-      "declaration": "FileCursorState",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "2e3dd29d917af087d193eb0acd7fd0a4b85e764270c3686980760a1f70e9f1aa",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "file_cursor.mbt",
-      "declaration": "FileProgress",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "1b9fd81c572071042f92883aa8c67fb12feb275d01de17a907c3c946e97b23d4",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "file_cursor.mbt",
-      "declaration": "ReadSpan",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "9d580b8dae36e77f617c0e29669bc67b6cdaf9f80afcaa00942d5b8bff1b213e",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "file_statistics.mbt",
-      "declaration": "FileStatistics",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "be386353e65bf3825831a47556ae0090602b87e2788c9324a4d72641ff03dc18",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
       "file": "internal/lz4/types.mbt",
       "declaration": "Decode",
       "warning": "deprecated_syntax",
-      "scope_sha256": "3e4ffaf27e0d6754bb6a0c83081e6fb0d48a6fe8a7cb640d871d47f572c00728",
+      "scope_sha256": "807a51b0c1a82b8eab73ac6d4d8f9d15da97bf67842d18dc52a408d417b1b68a",
       "reason": "Preserve the upstream internal signal/error Show renderer and its diagnostic text while adapting the runtime."
     },
     {
       "file": "internal/lz4/types.mbt",
       "declaration": "Encode",
       "warning": "deprecated_syntax",
-      "scope_sha256": "a9205c3fc43fee2a4cfd7863d3b17adda52dea942165e003ad9043c879af4d32",
+      "scope_sha256": "2dae7435d57dd5998b8b04373844458528a2aa7c44780883daaf9f269ec2ad94",
       "reason": "Preserve the upstream internal signal/error Show renderer and its diagnostic text while adapting the runtime."
     },
     {
       "file": "internal/lz4/types.mbt",
       "declaration": "Lz4Error",
       "warning": "deprecated_syntax",
-      "scope_sha256": "0551a4db5ddffcc113109f1432fb4af01e9b2ed81505ef46745c6017829c719d",
+      "scope_sha256": "b30cd8f98526cb0b948b47450bcf6ee5084fd0c37c915f24e5fc949d7671f9ab",
       "reason": "Preserve the upstream internal signal/error Show renderer and its diagnostic text while adapting the runtime."
     },
     {
@@ -334,28 +229,28 @@
       "file": "internal/zstd/types.mbt",
       "declaration": "CompressionLevel",
       "warning": "deprecated_syntax",
-      "scope_sha256": "3cf186bd95a5a436c4980ffc8d25442ad2b981af986f5a89df9a6be79ab9ea41",
+      "scope_sha256": "97dcadd30a0ce43c2acc0ce386b74125b4d8d69c3771035aadd12013f8a59d27",
       "reason": "Preserve the upstream internal signal/error Show renderer and its diagnostic text while adapting the runtime."
     },
     {
       "file": "internal/zstd/types.mbt",
       "declaration": "Decode",
       "warning": "deprecated_syntax",
-      "scope_sha256": "d8385c86634447310aed9955af6e7b16bd9d6c76780bbf78f18425adafa4ee84",
+      "scope_sha256": "72ed08eb024e6d324ced09957e71d4e1218ef41e1f5bda3a193f3a9010c06d81",
       "reason": "Preserve the upstream internal signal/error Show renderer and its diagnostic text while adapting the runtime."
     },
     {
       "file": "internal/zstd/types.mbt",
       "declaration": "Encode",
       "warning": "deprecated_syntax",
-      "scope_sha256": "36cca9fba49c0b4a8bc8d6808dd14a4c21250aac4b9cc91bebaf6775f51dba15",
+      "scope_sha256": "4c9ee5003792f1434ceead7a43ab970c0ea842db5ac2e9d6bffd9103f602ac22",
       "reason": "Preserve the upstream internal signal/error Show renderer and its diagnostic text while adapting the runtime."
     },
     {
       "file": "internal/zstd/types.mbt",
       "declaration": "ZstdError",
       "warning": "deprecated_syntax",
-      "scope_sha256": "f81a9ac24199b998383e568c2c051433a7f842e28668621512969914844b3e37",
+      "scope_sha256": "c6e309799d21a3804577400076d89195859300ee46d0902f35ad884967450965",
       "reason": "Preserve the upstream internal signal/error Show renderer and its diagnostic text while adapting the runtime."
     },
     {
@@ -373,88 +268,11 @@
       "reason": "Preserve the opaque type name already present in the published interface; no public constructor or representation is introduced."
     },
     {
-      "file": "json_filter.mbt",
-      "declaration": "JsonInvalidPolicy",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "1d786e762978d4456411fc686a89851d261cb70733e2eeeaf2fa931937e96c5f",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
       "file": "merge_checkpoint.mbt",
       "declaration": "MergeState",
       "warning": "missing_priv",
       "scope_sha256": "2dba1947005281106d4a76fb3fdef736dd568d8b7f84a8483532d9aa3d613713",
       "reason": "Preserve the opaque type name already present in the published interface; no public constructor or representation is introduced."
-    },
-    {
-      "file": "model.mbt",
-      "declaration": "Channel",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "618dbf667f3605a59f8cb673da355b85198769372f1d3c6691466fa16aadc605",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "model.mbt",
-      "declaration": "Footer",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "7a6ce0b200ea0674f57432fdabfc26d1a3a5f14c1e9320f9b2d4f51fc4991098",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "model.mbt",
-      "declaration": "Header",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "b1657e02091a4980cd6c48dfe639f1674f17874673e2ce0786d4bb3b94ef65f3",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "model.mbt",
-      "declaration": "Limits",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "458b8420d88348c0589152b3a3ab7c68d69433ae5c1bdd5a40d8faa33f30c0ee",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "model.mbt",
-      "declaration": "Log",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "1b36f0d1ec0ad897d5615183a45f396da016169c719031e4b7760127360fdf88",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "model.mbt",
-      "declaration": "McapError",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "516e719fbf792d1dad6c4a5fd97b1e383b34118173ecd1bfb4e0df6b51a3bfef",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "model.mbt",
-      "declaration": "Message",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "e11dd74bf8d7b91d7c2669836bfe7b0dee7e961974077a3095ffc5eb1c52a22a",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "model.mbt",
-      "declaration": "Metadata",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "437eeb722cbb14df89571ed5d82880e6a37cf4bc6ee4acc9ba90da09bb2fae8b",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "model.mbt",
-      "declaration": "Record",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "5c7f05cd207a615bfa72578f610f441c2f1ede56d938946fc6b1a348f9281d49",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "model.mbt",
-      "declaration": "Schema",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "bb0d51f8b091573345083bd241edf6be5d7462205797fbf3f261a68d4f5be9bc",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
     },
     {
       "file": "nodeio/attachment_export.mbt",
@@ -485,13 +303,6 @@
       "reason": "Preserve the opaque type name already present in the published interface; no public constructor or representation is introduced."
     },
     {
-      "file": "paged_field.mbt",
-      "declaration": "FieldPageLayout",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "5914331d0bf56f0af7bbf256824779968f86774507c48b687349b0662fe856d6",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
       "file": "payload_decoder.mbt",
       "declaration": "ProtoCache",
       "warning": "missing_priv",
@@ -514,24 +325,10 @@
     },
     {
       "file": "payload_view.mbt",
-      "declaration": "BinaryField",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "7dffd2d690bcd7397f5098dbc56fc1e2d6db4fb179c5934dcd139ab0e7e569cd",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "payload_view.mbt",
       "declaration": "CdrProjection",
       "warning": "missing_priv",
       "scope_sha256": "0611b078e0e02def50838d25f49fdf52f13a3caea7d0e906e599b53c4134b82c",
       "reason": "Preserve the opaque type name already present in the published interface; no public constructor or representation is introduced."
-    },
-    {
-      "file": "payload_view.mbt",
-      "declaration": "DecodeSelection",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "820cd58fc4a90dfc0943e3abda60c248b8e4d0038b72faf3139cb7c8caf33a94",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
     },
     {
       "file": "protobuf_encode.mbt",
@@ -569,53 +366,11 @@
       "reason": "Preserve the opaque type name already present in the published interface; no public constructor or representation is introduced."
     },
     {
-      "file": "query_cursor.mbt",
-      "declaration": "QueryCursorState",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "3d1d03498088de473e6dc75a6fc65c749aa86fbb6f66fea5a948b91b222a0695",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "query_cursor.mbt",
-      "declaration": "QueryProgress",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "1f0f94e50bfc920a8df15258e08e18cdab41f6d34a5b1c3b2ab3712f7391822a",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "range_reader.mbt",
-      "declaration": "ReadDiagnostics",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "789df78852bdae8340f37a7a950f4f7768eaebab1e0a7872849bd27a15074e39",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
       "file": "range_source.mbt",
       "declaration": "RangeRecord",
       "warning": "missing_priv",
       "scope_sha256": "1ff502609cfa428e3a82c7190dac5a6d2680647ecd1803e07cc0688b003ff410",
       "reason": "Preserve the opaque type name already present in the published interface; no public constructor or representation is introduced."
-    },
-    {
-      "file": "recording_session.mbt",
-      "declaration": "RecordingOptions",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "a1149f197890ab9e3e9a10e44a33c657cf5d2781f79035341677aead362be5ce",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "recording_session.mbt",
-      "declaration": "SequencePolicy",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "d6d87be4c85237803969b9388af67061ad30031876302e79237dc63e343c298e",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "replay.mbt",
-      "declaration": "ReplayState",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "202442e11b14bf1916eacff96f76768ea3548065810d94e25375be9fe2c430c7",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
     },
     {
       "file": "schema_compare.mbt",
@@ -639,102 +394,11 @@
       "reason": "Preserve the opaque type name already present in the published interface; no public constructor or representation is introduced."
     },
     {
-      "file": "source_scan.mbt",
-      "declaration": "MessageLocation",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "263796089100270f7ed8a2ca3f621931214d95f5a0ea99f869478b62fa16f248",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "stream_writer.mbt",
-      "declaration": "StreamOptions",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "9d70b93ce0aeddea85bf65ef3f00d21345bc5ba62b384f7d5175e0f0274090e0",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "stream_writer.mbt",
-      "declaration": "WriteProgress",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "1adcecdacdff3ec8b85223aa1aed210eab75574cff2532a5b3cdccbe75450812",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "stream_writer.mbt",
-      "declaration": "WriterState",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "ec7c3af83ef1e4f955d5db3c7bae84f18bdcf29f69f8269b967ef800b54d2c64",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "synchronization.mbt",
-      "declaration": "SyncMode",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "35ab16c3e142a7d600dd72f1a0c18711520c5a6c29e63a98e8070e5f7f5d8b8f",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "synchronization.mbt",
-      "declaration": "SyncReuse",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "7758855047ac507c1987b2a4f67fac72f7d0fee828dacdc6b82423f1a6573428",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "temporal_join.mbt",
-      "declaration": "JoinMode",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "672ae523f7e0c2669c44439994486af930fe95eb9eabc79a2d2a539b6be7e338",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "temporal_join.mbt",
-      "declaration": "JoinOptions",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "22c8fb2d2e87153123602c729d42cd7be4f0169ee8c7d4b3e9f26049b9aa964b",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "temporal_join.mbt",
-      "declaration": "MissingMatch",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "0554abefd66ac421cce91af4a7b680593047f06fac6c50c21bb56805adf0c6e8",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "temporal_join.mbt",
-      "declaration": "TemporalMatch",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "f431dc4c4361631ec77b8fd356bc139ba50be38299524aac257e574a1303bf39",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
       "file": "temporary_workspace.mbt",
       "declaration": "TemporaryWorkspace",
       "warning": "missing_priv",
       "scope_sha256": "4524217dc96e01dc070e8541518af26c0ef9425afcb1da53cb043031b3152487",
       "reason": "Preserve the opaque type name already present in the published interface; no public constructor or representation is introduced."
-    },
-    {
-      "file": "tf_tree.mbt",
-      "declaration": "TfQuaternion",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "a0ac1e7a6ebbde9e05cd57c808b1e5977fdc9f4d93c98c425c009e140b8269c0",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "tf_tree.mbt",
-      "declaration": "TfTransform",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "fd8cebda5b868d0a9ff84a82aa25ec629e3fea79f580e00f8e634dead7a88b5f",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
-    },
-    {
-      "file": "tf_tree.mbt",
-      "declaration": "TfVector",
-      "warning": "deprecated_syntax",
-      "scope_sha256": "51dca31f8092097f186e2b41a9a444b7a9fd57a71700435dbdd8cc80fa74b91b",
-      "reason": "Keep suffix trait derivation for moonc 0.10.17, which cannot derive traits with #derive. Newer compilers deprecate this syntax on this declaration."
     }
   ]
 }

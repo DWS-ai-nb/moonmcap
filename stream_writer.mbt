@@ -29,23 +29,23 @@ pub fn WriteSink::write(
 }
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) enum WriterState {
   WriterOpen
   WriterFinished
   WriterFailed
   WriterCancelled
-} derive(Eq, @debug.Debug)
+}
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct StreamOptions {
   compression : Compression
   chunk_bytes : Int32
   chunk_messages : Int32
   chunk_span : UInt64
   summary_bytes : Int32
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub fn stream_options() -> StreamOptions {
@@ -59,7 +59,7 @@ pub fn stream_options() -> StreamOptions {
 }
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct WriteProgress {
   state : WriterState
   bytes_written : UInt64
@@ -68,7 +68,7 @@ pub(all) struct WriteProgress {
   buffered_bytes : Int32
   peak_buffered_bytes : Int32
   retained_summary_bytes : Int32
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub struct StreamWriter {

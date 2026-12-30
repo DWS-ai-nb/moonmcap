@@ -1,9 +1,9 @@
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct ReadSpan {
   offset : UInt64
   length : Int32
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub(all) enum FilePoll {
@@ -13,16 +13,16 @@ pub(all) enum FilePoll {
 }
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) enum FileCursorState {
   FileActive
   FileExhausted
   FileCancelled
   FileFailed
-} derive(Eq, @debug.Debug)
+}
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct FileProgress {
   state : FileCursorState
   candidate_chunks : Int32
@@ -33,7 +33,7 @@ pub(all) struct FileProgress {
   pending_bytes : Int32
   peak_pending_bytes : Int32
   used_fallback : Bool
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 struct FileItem {

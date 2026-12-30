@@ -1,26 +1,26 @@
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) enum JoinMode {
   JoinAsOf
   JoinNearest
-} derive(Eq, @debug.Debug)
+}
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) enum MissingMatch {
   JoinKeep
   JoinDrop
-} derive(Eq, @debug.Debug)
+}
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct JoinOptions {
   mode : JoinMode
   tolerance : UInt64
   missing : MissingMatch
   buffer_bytes : Int32
   buffer_messages : Int32
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub fn join_options() -> JoinOptions {
@@ -34,13 +34,13 @@ pub fn join_options() -> JoinOptions {
 }
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct TemporalMatch {
   left : Message
   right : Message?
   distance : UInt64?
   right_is_earlier : Bool
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub(all) enum JoinPoll {

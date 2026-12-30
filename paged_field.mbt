@@ -1,10 +1,10 @@
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct FieldPageLayout {
   header_bytes : Int32
   page_bytes : Int32
   pages : Int32
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub struct PagedFieldHeader {

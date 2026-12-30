@@ -1,8 +1,9 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "DWS-ai-nb/moonmcap/nodeio"
 
 import {
   "DWS-ai-nb/moonmcap",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -91,7 +92,7 @@ pub struct MergeJob {
 pub fn MergeJob::checkpoint(Self) -> Bytes? raise @moonmcap.McapError
 pub fn MergeJob::clean(Self) -> Unit raise @moonmcap.McapError
 pub fn MergeJob::close(Self) -> Unit raise @moonmcap.McapError
-pub fn MergeJob::complete(Self, Json) -> Unit raise @moonmcap.McapError
+pub fn MergeJob::complete(Self, @json.Json) -> Unit raise @moonmcap.McapError
 pub fn MergeJob::inspect(Self) -> String raise @moonmcap.McapError
 pub fn MergeJob::output(Self, String) -> OutputTransaction raise @moonmcap.McapError
 pub fn MergeJob::save(Self, Bytes) -> Unit raise @moonmcap.McapError
@@ -123,7 +124,7 @@ pub struct RecordingDirectory {
   mut closed : Bool
 }
 pub fn RecordingDirectory::close(Self) -> Unit raise @moonmcap.McapError
-pub fn RecordingDirectory::inspect(Self) -> Json raise @moonmcap.McapError
+pub fn RecordingDirectory::inspect(Self) -> @json.Json raise @moonmcap.McapError
 pub fn RecordingDirectory::manifest(Self) -> Bytes? raise @moonmcap.McapError
 pub fn RecordingDirectory::storage(Self) -> @moonmcap.RecordingStorage
 

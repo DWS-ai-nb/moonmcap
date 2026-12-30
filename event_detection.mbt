@@ -25,13 +25,13 @@ pub fn event_rule(topic : String, enter : String) -> EventRule {
 }
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct EventSpan {
   start : UInt64
   confirmed : UInt64
   end : UInt64
   closed : Bool
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub(all) enum EventSignal {

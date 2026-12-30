@@ -6,7 +6,7 @@
 
 ## 运行
 
-需要 Git、Python 3.12、Node.js 22.3+ 和 MoonBit（测试基准 moonc 0.10.17+d971670cd）。从仓库根目录执行：
+需要 Git、Python 3.12、Node.js 22.3+ 和 MoonBit（测试基准 moonc 1.0.0-rc3+59b6157b9）。从仓库根目录执行：
 
 ```sh
 moon update

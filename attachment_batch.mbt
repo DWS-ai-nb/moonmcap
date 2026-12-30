@@ -32,10 +32,10 @@ priv struct AttachmentExportEntry {
 }
 
 ///|
-pub struct AttachmentExportPlan {
-  priv entries : Array[AttachmentExportEntry]
-  priv payload_bytes : UInt64
-  priv mut busy : Bool
+struct AttachmentExportPlan {
+  entries : Array[AttachmentExportEntry]
+  payload_bytes : UInt64
+  mut busy : Bool
 }
 
 ///|

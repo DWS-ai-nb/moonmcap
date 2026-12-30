@@ -1,12 +1,12 @@
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) enum SequencePolicy {
   PreserveSequence
   ContinueSequence
-} derive(Eq, @debug.Debug)
+}
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct RecordingOptions {
   stream : StreamOptions
   segment_messages : Int32
@@ -15,7 +15,7 @@ pub(all) struct RecordingOptions {
   segment_limit : Int32
   sequences : SequencePolicy
   source_identity : String
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub fn recording_options() -> RecordingOptions {

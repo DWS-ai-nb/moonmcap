@@ -11,7 +11,7 @@
 
 name = "DWS-ai-nb/moonmcap"
 
-version = "0.18.1"
+version = "0.18.2"
 
 readme = "README.md"
 

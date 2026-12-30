@@ -8,7 +8,7 @@
 
 ## 一键运行
 
-从仓库根目录执行，需要 MoonBit（固定基准 moonc 0.10.17+d971670cd）和 Node.js 22.3 以上。首次使用且不想安装 Python 参考库时，可先按 [首次使用](../docs/quickstart.md) 运行纯 MoonBit/Node 文件流程：
+从仓库根目录执行，需要 MoonBit（固定基准 moonc 1.0.0-rc3+59b6157b9）和 Node.js 22.3 以上。首次使用且不想安装 Python 参考库时，可先按 [首次使用](../docs/quickstart.md) 运行纯 MoonBit/Node 文件流程：
 
 ```sh
 moon update

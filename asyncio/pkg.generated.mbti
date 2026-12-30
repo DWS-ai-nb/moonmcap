@@ -1,8 +1,9 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "DWS-ai-nb/moonmcap/asyncio"
 
 import {
   "DWS-ai-nb/moonmcap",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -186,7 +187,7 @@ pub struct AsyncDiskSidecarReader {
   select_region : async (UInt64, Int32) -> Bool
 }
 pub fn AsyncDiskSidecarReader::cursor(Self, @moonmcap.Query, pending_bytes? : Int32) -> AsyncDiskSidecarCursor raise @moonmcap.McapError
-pub fn AsyncDiskSidecarReader::info(Self) -> Json
+pub fn AsyncDiskSidecarReader::info(Self) -> @json.Json
 pub fn AsyncDiskSidecarReader::query_source(Self, abort_sources_on_cancel? : Bool) -> AsyncQuerySource raise @moonmcap.McapError
 
 pub(all) enum AsyncIndexVerification {
@@ -209,7 +210,7 @@ pub struct AsyncPagedFields {
   mut hits : Int32
   mut peak_pages : Int32
 }
-pub fn AsyncPagedFields::info(Self) -> Json
+pub fn AsyncPagedFields::info(Self) -> @json.Json
 pub async fn AsyncPagedFields::may_match(Self, UInt64, Int32, @moonmcap.JsonFilter) -> Bool
 
 pub struct AsyncQueryPlan {
@@ -221,12 +222,12 @@ pub struct AsyncQueryPlan {
   verified : Bool
   opening_bytes : UInt64
   decisions : Map[UInt64, Bool]
-  statistics : () -> Json
+  statistics : () -> @json.Json
   paged_fields : Array[AsyncPagedFields]
   projected_decode : Bool
   payload_workers : Bool
 }
-pub fn AsyncQueryPlan::info(Self) -> Json
+pub fn AsyncQueryPlan::info(Self) -> @json.Json
 pub fn AsyncQueryPlan::query_source(Self) -> AsyncQuerySource
 
 pub struct AsyncQuerySource {
@@ -267,7 +268,7 @@ pub struct AsyncSidecarReader {
   reader : @moonmcap.SidecarReader
 }
 pub fn AsyncSidecarReader::cursor(Self, @moonmcap.Query, pending_bytes? : Int32) -> AsyncSidecarCursor raise @moonmcap.McapError
-pub fn AsyncSidecarReader::info(Self) -> Json
+pub fn AsyncSidecarReader::info(Self) -> @json.Json
 pub fn AsyncSidecarReader::query_source(Self, abort_source_on_cancel? : Bool) -> AsyncQuerySource raise @moonmcap.McapError
 
 pub struct AsyncSink {
@@ -301,7 +302,7 @@ pub struct AsyncTemporalJoin {
   mut busy : Bool
 }
 pub fn AsyncTemporalJoin::cancel(Self) -> Unit
-pub fn AsyncTemporalJoin::info(Self) -> Json
+pub fn AsyncTemporalJoin::info(Self) -> @json.Json
 pub async fn AsyncTemporalJoin::next(Self) -> @moonmcap.TemporalMatch?
 
 pub(all) struct AsyncWriteProgress {
@@ -331,12 +332,13 @@ pub async fn AsyncWriter::finish(Self) -> AsyncWriteProgress
 pub async fn AsyncWriter::flush(Self) -> Unit
 pub fn AsyncWriter::progress(Self) -> AsyncWriteProgress
 
+#derive(Eq)
 pub(all) enum AsyncWriterState {
   AsyncOpen
   AsyncFinished
   AsyncFailed
   AsyncCancelled
-} derive(Eq)
+}
 pub fn AsyncWriterState::equal(Self, Self) -> Bool
 pub fn AsyncWriterState::not_equal(Self, Self) -> Bool
 
@@ -348,7 +350,7 @@ pub struct CachedHttpSource {
   shutdown : async () -> Unit
 }
 pub async fn CachedHttpSource::close(Self) -> Unit
-pub fn CachedHttpSource::metrics(Self) -> Json raise @moonmcap.McapError
+pub fn CachedHttpSource::metrics(Self) -> @json.Json raise @moonmcap.McapError
 pub fn CachedHttpSource::source(Self) -> AsyncSource
 
 type FileRead
@@ -385,7 +387,7 @@ pub struct ParallelReader {
   mut batch_peak : Int32
 }
 pub fn ParallelReader::cursor(Self, @moonmcap.Query, pending_bytes? : Int32, span_bytes? : Int32) -> ParallelCursor raise @moonmcap.McapError
-pub fn ParallelReader::info(Self) -> Json
+pub fn ParallelReader::info(Self) -> @json.Json
 pub fn ParallelReader::query_source(Self) -> AsyncQuerySource raise @moonmcap.McapError
 
 type PreparedChunk
@@ -446,7 +448,7 @@ pub struct WorkerPool {
 pub async fn WorkerPool::close(Self) -> Unit
 pub async fn WorkerPool::decode_message(Self, @moonmcap.Message, @moonmcap.Log, max_bytes? : Int32) -> @moonmcap.Message
 pub async fn WorkerPool::expand_chunk(Self, Bytes, Int32, limits? : @moonmcap.Limits) -> Bytes
-pub fn WorkerPool::metrics(Self) -> Json raise @moonmcap.McapError
+pub fn WorkerPool::metrics(Self) -> @json.Json raise @moonmcap.McapError
 
 // Type aliases
 

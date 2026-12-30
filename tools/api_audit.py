@@ -9,6 +9,8 @@ READONLY_FIELDS = {}
 
 def compact(text):
     # Int/UInt remain aliases of their explicit 32-bit spellings.
+    # RC3 prints the built-in JSON type with its core package qualifier.
+    text = text.replace("@json.Json", "Json")
     text = re.sub(r"\bInt\b", "Int32", text)
     text = re.sub(r"\bUInt\b", "UInt32", text)
     return re.sub(r"\s+", "", text)
@@ -51,7 +53,9 @@ def declarations(text):
                 index += 1
                 block.append(part)
                 depth += part.count("{") - part.count("}")
-            declaration = compact("\n".join(block))
+            # RC3 emits derives before the declaration; older generated interfaces used a suffix.
+            derived = [a.removeprefix("#") for a in attributes if a.startswith("#derive(")]
+            declaration = compact("\n".join(block) + " ".join(derived))
             result.add(declaration)
             if line.startswith("pub struct ") and depth == 0:
                 READONLY_FIELDS[declaration] = [compact(field) for field in block[1:-1]]

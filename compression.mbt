@@ -1,10 +1,10 @@
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) enum Compression {
   Uncompressed
   Lz4
   Zstd
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend Compression with Eq::{equal, not_equal}

@@ -36,13 +36,13 @@ pub async fn AsyncSink::write(self : AsyncSink, bytes : Bytes) -> Unit {
 }
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq)
 pub(all) enum AsyncWriterState {
   AsyncOpen
   AsyncFinished
   AsyncFailed
   AsyncCancelled
-} derive(Eq)
+}
 
 ///|
 pub(all) struct AsyncWriteProgress {

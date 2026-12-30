@@ -1,10 +1,10 @@
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct DecodeSelection {
   paths : Array[String]
   inline_array_items : Int32
   scan_items : Int32
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub fn decode_selection() -> DecodeSelection {
@@ -12,7 +12,7 @@ pub fn decode_selection() -> DecodeSelection {
 }
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct BinaryField {
   path : String
   offset : Int32
@@ -22,7 +22,7 @@ pub(all) struct BinaryField {
   stride : Int32
   little_endian : Bool
   aligned : Bool
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub struct PayloadView {

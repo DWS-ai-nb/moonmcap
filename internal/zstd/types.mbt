@@ -2,6 +2,7 @@
 
 ///|
 /// Zstandard compression error type.
+#derive(Show)
 #warnings("-deprecated_syntax")
 pub(all) suberror ZstdError {
   InvalidHeader(String)
@@ -9,10 +10,11 @@ pub(all) suberror ZstdError {
   ChecksumMismatch(expected~ : UInt32, got~ : UInt32)
   WindowTooLarge(String)
   UnexpectedEOF
-} derive(Show)
+}
 
 ///|
 /// Encoder signals — returned by Deflater::encode().
+#derive(Show)
 #warnings("-deprecated_syntax")
 pub(all) enum Encode {
   /// Input consumed. Call encode(Some(more)) or encode(None) to finish.
@@ -23,10 +25,11 @@ pub(all) enum Encode {
   End
   /// Unrecoverable error.
   Error(ZstdError)
-} derive(Show)
+}
 
 ///|
 /// Decoder signals — returned by Inflater::decode().
+#derive(Show)
 #warnings("-deprecated_syntax")
 pub(all) enum Decode {
   /// Need input. Call src(bytes) then decode() again.
@@ -37,17 +40,18 @@ pub(all) enum Decode {
   End
   /// Unrecoverable format error.
   Error(ZstdError)
-} derive(Show)
+}
 
 ///|
 /// Compression level for Zstandard.
+#derive(Eq, Show)
 #warnings("-deprecated_syntax")
 pub(all) enum CompressionLevel {
   Fast
   Default
   Best
   Level(Int32)
-} derive(Eq, Show)
+}
 
 ///|
 /// Zstandard frame magic number.

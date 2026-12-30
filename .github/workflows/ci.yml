@@ -34,7 +34,7 @@ jobs:
           python-version: '3.12'
       - name: Install tested MoonBit toolchain
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '0.10.17+d971670cd'
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '1.0.0-rc3+59b6157b9'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - run: moon version --all
       - run: moon update
@@ -47,6 +47,11 @@ jobs:
       - run: moon check --target ${{ matrix.target }} --deny-warn
       - run: moon build --target ${{ matrix.target }} --deny-warn
       - run: moon test --target ${{ matrix.target }} --deny-warn
+      - run: moon check --target ${{ matrix.target }} --release --deny-warn
+      - run: moon build --target ${{ matrix.target }} --release --deny-warn
+      - run: moon test --target ${{ matrix.target }} --release --deny-warn
+      - run: moon fmt --check
+      - run: moon info && git diff --exit-code -- '*.mbti'
       - run: moon run cmd/main --target ${{ matrix.target }}
       - run: moon run cmd/cursor --target ${{ matrix.target }}
       - name: Install official interoperability reference
@@ -427,7 +432,7 @@ jobs:
           python-version: '3.12'
       - name: Install tested toolchain and reference codecs
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '0.10.17+d971670cd'
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '1.0.0-rc3+59b6157b9'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
           python -m pip install mcap==1.3.0 lz4==4.4.5 zstandard==0.25.0
       - run: moon update
@@ -452,7 +457,7 @@ jobs:
           python-version: '3.12'
       - name: Install tested toolchain and reference codecs
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '0.10.17+d971670cd'
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '1.0.0-rc3+59b6157b9'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
           python -m pip install mcap==1.3.0 lz4==4.4.5 zstandard==0.25.0
       - run: moon update
@@ -501,13 +506,13 @@ jobs:
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '0.10.17+d971670cd'
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '1.0.0-rc3+59b6157b9'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - name: Install Windows toolchain
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $env:MOONBIT_INSTALL_VERSION = '0.10.17+d971670cd'
+          $env:MOONBIT_INSTALL_VERSION = '1.0.0-rc3+59b6157b9'
           $installer = Join-Path $env:RUNNER_TEMP 'moonbit-install.ps1'
           Invoke-WebRequest https://cli.moonbitlang.com/install/powershell.ps1 -OutFile $installer
           & $installer

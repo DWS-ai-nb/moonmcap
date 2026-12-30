@@ -1,5 +1,5 @@
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct ReadDiagnostics {
   read_calls : Int32
   bytes_read : UInt64
@@ -9,7 +9,7 @@ pub(all) struct ReadDiagnostics {
   peak_cache_bytes : Int32
   indexed : Bool
   full_validation : Bool
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 struct CachedChunk {

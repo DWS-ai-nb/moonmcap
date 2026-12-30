@@ -40,20 +40,20 @@ pub fn message_timestamp(
 }
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq)
 pub(all) enum SyncMode {
   SyncNearest
   SyncPrevious
   SyncNext
   SyncLinear
-} derive(Eq)
+}
 
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq)
 pub(all) enum SyncReuse {
   SyncAllowReuse
   SyncConsume
-} derive(Eq)
+}
 
 ///|
 pub(all) struct SyncOptions {

@@ -1,14 +1,14 @@
 ///|
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) enum QueryCursorState {
   Active
   Exhausted
   Cancelled
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 /// Counts refer to the current traversal, reset by seek. Remaining respects limit.
-#warnings("-deprecated_syntax")
+#derive(Eq, @debug.Debug)
 pub(all) struct QueryProgress {
   state : QueryCursorState
   matching_messages : Int32
@@ -16,7 +16,7 @@ pub(all) struct QueryProgress {
   emitted_messages : Int32
   remaining_messages : Int32
   buffered_heads : Int32
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 struct CursorRun {
